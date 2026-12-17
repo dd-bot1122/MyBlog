@@ -8,6 +8,17 @@
   <url>
     <loc>{{ config.url | uriencode }}en/</loc>
   </url>
+  {# topic hubs come from `topic_hubs` in _config.yml; scripts/topic-hubs.js generates the pages #}
+  {% if config.topic_hubs %}
+  <url>
+    <loc>{{ config.url | uriencode }}topics/</loc>
+  </url>
+  {% for hub in config.topic_hubs %}
+  <url>
+    <loc>{{ config.url | uriencode }}topics/{{ hub.slug | uriencode }}/</loc>
+  </url>
+  {% endfor %}
+  {% endif %}
   {% for post in posts %}{% if not (post.robots and ('noindex' in post.robots)) %}
   <url>
     <loc>{{ post.permalink | replace('index.html', '') | uriencode }}</loc>

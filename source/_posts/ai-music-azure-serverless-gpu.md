@@ -14,8 +14,6 @@ lang: zh-tw
 
 試用網站：<https://isdaniel.github.io/ai-music-azure/web/>
 
-整個系統跑在 Azure 上，前端是免費的 GitHub Pages，後端是用多少算多少的雲端服務：**沒有人在產歌時，GPU 這一項不會產生費用**。。
-
 想測試或交流？文末有聯絡方式。
 
 這是一首 AI 產生的音樂: https://isdaniel.github.io/ai-music-azure/web/#99b5cc97f2cb913d69ca9c21af5d2a2d

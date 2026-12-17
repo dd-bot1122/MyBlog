@@ -130,6 +130,7 @@ menu:
   categories: /categories/ || th
   archives: /archives/ || archive
   English: /en/ || language
+  Topics: /topics/ || bookmark
   #schedule: /schedule/ || calendar
   #sitemap: /sitemap.xml || sitemap
   #commonweal: /404/ || heartbeat

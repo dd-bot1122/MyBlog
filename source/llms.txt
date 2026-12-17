@@ -13,6 +13,10 @@
 
 - [All Posts](https://isdaniel.github.io/archives/)
 - [English Articles](https://isdaniel.github.io/en/)
+- [Topic Hubs](https://isdaniel.github.io/topics/)
+- [PostgreSQL WAL, Logical Replication and CDC](https://isdaniel.github.io/topics/postgresql-wal-replication-cdc/)
+- [Building PostgreSQL Extensions in Rust with pgrx](https://isdaniel.github.io/topics/rust-pgrx-extensions/)
+- [PostgreSQL Internals and Performance](https://isdaniel.github.io/topics/postgresql-internals-performance/)
 - [Categories](https://isdaniel.github.io/categories/)
 - [Tags](https://isdaniel.github.io/tags/)
 - [Atom Feed](https://isdaniel.github.io/atom.xml)

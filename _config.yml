@@ -161,3 +161,51 @@ feed:
   content: true
   content_limit_delim: ' '
   order_by: -date
+
+# Topic hubs. scripts/topic-hubs.js generates /topics/<slug>/ from this list and lib/hubs.js assigns
+# each post to the FIRST hub (order = priority) whose rules match. A rule is a list of tags a post
+# must ALL carry; a post matches a hub when it satisfies at least one rule. `exclude` always wins.
+topic_hubs:
+  - slug: postgresql-wal-replication-cdc
+    title: PostgreSQL WAL, Logical Replication and CDC
+    title_zh: PostgreSQL WAL、邏輯複寫與 CDC
+    summary: Notes and Rust tooling for PostgreSQL's write-ahead log. Covers how logical replication decodes WAL, how pg_walstream streams it (200K+ events/sec in load tests), and how pg2any and pg-migrator use it for change data capture and online migration.
+    summary_zh: PostgreSQL 預寫日誌（WAL）的筆記與 Rust 工具：邏輯複寫如何解碼 WAL、pg_walstream 如何串流 WAL，以及 pg2any、pg-migrator 如何用它做變更資料擷取（CDC）與線上遷移。
+    keywords: PostgreSQL,WAL,logical-replication,CDC,Rust
+    rules:
+      - [WAL]
+      - [logical-replication]
+      - [CDC]
+    exclude:
+      - sqlite-wal-parser-verification-notes
+    start_here:
+      - pg-walstream-rust-postgresql-wal-streaming
+      - pg2any-rust-introduce
+      - postgresql-wal-introduce
+  - slug: rust-pgrx-extensions
+    title: Building PostgreSQL Extensions in Rust with pgrx
+    title_zh: 用 Rust 與 pgrx 開發 PostgreSQL 擴充套件
+    summary: How to build PostgreSQL extensions in Rust with pgrx. Covers the extension loading mechanism, the Datum calling convention and FFI boundary, foreign data wrappers such as redis_fdw_rs, and production tools like pg_pidstat and pg_where_guard.
+    summary_zh: 如何用 pgrx 以 Rust 開發 PostgreSQL 擴充套件：擴充套件載入機制、Datum 呼叫慣例與 FFI 邊界、Foreign Data Wrapper（如 redis_fdw_rs），以及 pg_pidstat、pg_where_guard 等實作。
+    keywords: pgrx,Rust,PostgreSQL,extension,FDW,FFI
+    rules:
+      - [pgrx]
+      - [Rust, PostgreSQL]
+    start_here:
+      - pgrx-postgresql-extension-mechanism-deep-dive
+      - pgrx-calling-convention-deep-dive
+      - rust-pgrx-extension-fdw
+  - slug: postgresql-internals-performance
+    title: PostgreSQL Internals and Performance
+    title_zh: PostgreSQL 內核與效能調校
+    summary: PostgreSQL internals and performance work. Covers a troubleshooting playbook built on pg_stat_statements and EXPLAIN, how varlena and TOAST store large values, page layout, HOT updates and autovacuum, cost-based tuning, and debugging the server from source.
+    summary_zh: PostgreSQL 內核與效能：以 pg_stat_statements 與 EXPLAIN 為核心的效能排查 playbook、varlena 與 TOAST 如何儲存大型值、頁面結構、HOT update 與 autovacuum、成本參數調校，以及從原始碼除錯。
+    keywords: PostgreSQL,performance,TOAST,vacuum,pg_stat_statements,EXPLAIN
+    rules:
+      - [PostgreSQL]
+    exclude:
+      - sql-gaps-and-islands-problem
+    start_here:
+      - postgresql-performance-troubleshooting-playbook
+      - postgresql-varlena-toast-deep-dive
+      - postgresql-autovacuum

@@ -23,6 +23,7 @@
 
 var fs = require('fs');
 var path = require('path');
+var hubsLib = require('../lib/hubs');
 
 // ---------------------------------------------------------------- 1. AI tells
 
@@ -60,7 +61,7 @@ function checkAiTells(postDir) {
 
 // Pages that exist outside source/_posts/.
 var STATIC_PATHS = [
-  '', 'about', 'archives', 'categories', 'tags', 'en', 'course', '404'
+  '', 'about', 'archives', 'categories', 'tags', 'en', 'topics', 'course', '404'
 ];
 
 function checkInternalLinks(hexo, postDir) {
@@ -345,6 +346,91 @@ function checkRenderedPages(hexo) {
     .then(function () { return problems; });
 }
 
+// ------------------------------------------------------------ 10. topic hubs
+
+var MIN_HUB_POSTS = 3;
+
+function checkTopicHubs(hexo, sitemapXml) {
+  var hubs = hexo.config.topic_hubs || [];
+  if (!hubs.length) return [];
+
+  var siteUrl = (hexo.config.url || '').replace(/[/]$/, '');
+  var routes = hexo.route.list();
+  var xml = sitemapXml || '';
+  var posts = hexo.locals.get('posts').toArray();
+  var known = Object.create(null);
+  posts.forEach(function (p) { known[p.slug] = true; });
+
+  var problems = [];
+
+  function expectPage(routePath, url, label) {
+    if (routes.indexOf(routePath) === -1) problems.push('  ' + label + ': ' + routePath + ' was not generated');
+    if (xml.indexOf('<loc>' + url + '</loc>') === -1) problems.push('  ' + label + ': ' + url + ' is missing from sitemap.xml');
+  }
+
+  expectPage('topics/index.html', siteUrl + '/topics/', 'topics index');
+
+  hubsLib.assignHubs(posts, hubs).forEach(function (entry) {
+    var hub = entry.hub;
+    var label = 'topic hub "' + hub.slug + '"';
+    expectPage('topics/' + hub.slug + '/index.html', siteUrl + '/topics/' + hub.slug + '/', label);
+
+    // NexT prints page.title and page.description unescaped in <title>, <h1> and the description
+    // block (but escapes them in <meta>), so escaping in the generator would double-escape the
+    // meta tags. Forbid the characters in config instead.
+    ['title', 'title_zh', 'summary', 'summary_zh', 'keywords'].forEach(function (field) {
+      if (/[<>&]/.test(String(hub[field] == null ? '' : hub[field]))) {
+        problems.push('  ' + label + ': ' + field + ' must not contain < > or & (NexT prints title and description unescaped)');
+      }
+    });
+
+    if (entry.posts.length < MIN_HUB_POSTS) {
+      problems.push('  ' + label + ': has ' + entry.posts.length + ' post(s); a hub needs at least ' + MIN_HUB_POSTS);
+    }
+
+    (hub.exclude || []).concat(hub.start_here || []).forEach(function (slug) {
+      if (!known[slug]) problems.push('  ' + label + ': unknown post slug "' + slug + '" in exclude/start_here');
+    });
+
+    (hub.start_here || []).forEach(function (slug) {
+      var isMember = entry.posts.some(function (p) { return p.slug === slug; });
+      if (known[slug] && !isMember) {
+        problems.push('  ' + label + ': start_here "' + slug + '" is not a member of this hub');
+      }
+    });
+  });
+
+  return problems;
+}
+
+// ------------------------------------------- 11. every hub member links back to its hub
+
+function checkHubBacklinks(hexo) {
+  var hubs = hexo.config.topic_hubs || [];
+  if (!hubs.length) return Promise.resolve([]);
+
+  var siteUrl = (hexo.config.url || '').replace(/[/]$/, '');
+  var assigned = hubsLib.assignHubs(hexo.locals.get('posts').toArray(), hubs);
+  var problems = [];
+
+  var chain = Promise.resolve();
+  assigned.forEach(function (entry) {
+    var needle = 'href="' + siteUrl + '/topics/' + entry.hub.slug + '/"';
+    entry.posts.forEach(function (post) {
+      chain = chain.then(function () {
+        return readRoute(hexo, hexo.route.format(post.path)).then(function (page) {
+          if (!page || page.indexOf(needle) === -1) {
+            problems.push('  ' + post.path + ': missing backlink to topic hub "' + entry.hub.slug +
+              '" (if topic_hubs rules changed, run `npm run clean:node22` first: rendered posts are cached in db.json)');
+          }
+        });
+      });
+    });
+  });
+
+  return chain.then(function () { return problems; });
+}
+
 // ---------------------------------------------------------------- registration
 
 hexo.extend.filter.register('after_generate', function () {
@@ -359,10 +445,13 @@ hexo.extend.filter.register('after_generate', function () {
     .concat(checkLlmsTxtLinks(hexo));
 
   return readRoute(hexo, 'sitemap.xml').then(function (xml) {
-    problems = problems.concat(checkSitemap(hexo, xml));
+    problems = problems.concat(checkSitemap(hexo, xml)).concat(checkTopicHubs(hexo, xml));
     return checkRenderedPages(hexo);
   }).then(function (pageProblems) {
     problems = problems.concat(pageProblems);
+    return checkHubBacklinks(hexo);
+  }).then(function (backlinkProblems) {
+    problems = problems.concat(backlinkProblems);
 
     if (problems.length) {
       var msg = '\nSEO lint failed (' + problems.length + ' problem' +

@@ -2,6 +2,15 @@
   "name": "hexo-site",
   "version": "0.0.0",
   "private": true,
+  "scripts": {
+    "build": "hexo generate",
+    "build:node22": "npx --yes -p node@22 node node_modules/hexo-cli/bin/hexo generate",
+    "clean:node22": "npx --yes -p node@22 node node_modules/hexo-cli/bin/hexo clean",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20 <25"
+  },
   "hexo": {
     "version": "7.3.0"
   },
