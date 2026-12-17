@@ -17,6 +17,9 @@
  *   7. llms.txt linking to URLs that are not generated
  *   8. Rendered pages with corrupted/missing JSON-LD, an og:image that is not https or contains
  *      a "/../" segment, or an empty body (render failures leave 0-byte files, exit code 0)
+ *   9. Topic hubs (/topics/): topic_hubs config well-formed, pages generated and in the sitemap, start_here
+ *      and exclude consistent with the rules, menu and llms.txt following the config
+ *  10. Every hub member links back to its hub, and no other page (listing pages, other posts) does
  *
  * Run automatically on `hexo generate`.
  */
@@ -297,11 +300,15 @@ function checkLlmsTxtLinks(hexo) {
  * inside an `after_render:html` filter therefore cannot fail the build, so the output
  * checks live here, where a throw does.
  */
-function checkRenderedPage(routePath, html, postTitle) {
+function checkRenderedPage(routePath, html, postTitle, isHubMember) {
   var where = '  ' + routePath + ': ';
   if (!html) return [where + 'rendered page is empty'];
 
   var problems = [];
+  if (!isHubMember && html.indexOf('class="topic-hub-link"') !== -1) {
+    problems.push(where + 'contains the topic-hub link but is not a hub member (it leaked into a listing page or another post)');
+  }
+
   var og = html.match(/<meta\s+property="og:image"\s+content="([^"]*)"/i);
   if (og && !/^https:\/\//i.test(og[1])) problems.push(where + 'og:image is not an https URL: ' + og[1]);
   if (og && /\/\.\.\//.test(og[1])) problems.push(where + 'og:image contains a "/../" segment: ' + og[1]);
@@ -331,13 +338,21 @@ function checkRenderedPages(hexo) {
   var titles = Object.create(null);
   hexo.locals.get('posts').forEach(function (p) { titles[hexo.route.format(p.path)] = p.title; });
 
+  var hubs = hexo.config.topic_hubs || [];
+  var members = Object.create(null);
+  if (hubsLib.validateHubs(hubs).length === 0) {
+    hubsLib.assignHubs(hexo.locals.get('posts').toArray(), hubs).forEach(function (entry) {
+      entry.posts.forEach(function (p) { members[hexo.route.format(p.path)] = true; });
+    });
+  }
+
   var problems = [];
   return hexo.route.list()
     .filter(function (r) { return /\.html$/.test(r); })
     .reduce(function (chain, routePath) {
       return chain.then(function () {
         return readRoute(hexo, routePath).then(function (html) {
-          problems = problems.concat(checkRenderedPage(routePath, html, titles[routePath]));
+          problems = problems.concat(checkRenderedPage(routePath, html, titles[routePath], members[routePath] === true));
         }, function (err) {
           problems.push('  ' + routePath + ': render failed: ' + (err && err.message));
         });
@@ -352,6 +367,8 @@ var MIN_HUB_POSTS = 3;
 
 function checkTopicHubs(hexo, sitemapXml) {
   var hubs = hexo.config.topic_hubs || [];
+  var shape = hubsLib.validateHubs(hubs);
+  if (shape.length) return shape.map(function (message) { return '  ' + message; });
   if (!hubs.length) return [];
 
   var siteUrl = (hexo.config.url || '').replace(/[/]$/, '');
@@ -359,7 +376,7 @@ function checkTopicHubs(hexo, sitemapXml) {
   var xml = sitemapXml || '';
   var posts = hexo.locals.get('posts').toArray();
   var known = Object.create(null);
-  posts.forEach(function (p) { known[p.slug] = true; });
+  posts.forEach(function (p) { known[p.slug] = p; });
 
   var problems = [];
 
@@ -375,21 +392,19 @@ function checkTopicHubs(hexo, sitemapXml) {
     var label = 'topic hub "' + hub.slug + '"';
     expectPage('topics/' + hub.slug + '/index.html', siteUrl + '/topics/' + hub.slug + '/', label);
 
-    // NexT prints page.title and page.description unescaped in <title>, <h1> and the description
-    // block (but escapes them in <meta>), so escaping in the generator would double-escape the
-    // meta tags. Forbid the characters in config instead.
-    ['title', 'title_zh', 'summary', 'summary_zh', 'keywords'].forEach(function (field) {
-      if (/[<>&]/.test(String(hub[field] == null ? '' : hub[field]))) {
-        problems.push('  ' + label + ': ' + field + ' must not contain < > or & (NexT prints title and description unescaped)');
-      }
-    });
-
     if (entry.posts.length < MIN_HUB_POSTS) {
       problems.push('  ' + label + ': has ' + entry.posts.length + ' post(s); a hub needs at least ' + MIN_HUB_POSTS);
     }
 
     (hub.exclude || []).concat(hub.start_here || []).forEach(function (slug) {
       if (!known[slug]) problems.push('  ' + label + ': unknown post slug "' + slug + '" in exclude/start_here');
+    });
+
+    // An exclude that matches none of the hub rules removes nothing: a wrong hub, or a stale entry.
+    (hub.exclude || []).forEach(function (slug) {
+      if (known[slug] && !hubsLib.matchesRules(known[slug], hub)) {
+        problems.push('  ' + label + ': exclude "' + slug + '" matches none of the rules of this hub, so it does nothing');
+      }
     });
 
     (hub.start_here || []).forEach(function (slug) {
@@ -403,11 +418,45 @@ function checkTopicHubs(hexo, sitemapXml) {
   return problems;
 }
 
+// ------------------------------------- 10b. the menu and llms.txt follow topic_hubs
+
+function checkTopicHubWiring(hexo) {
+  var hubs = hexo.config.topic_hubs || [];
+  var configured = Array.isArray(hubs) && hubs.length > 0;
+  var siteUrl = (hexo.config.url || '').replace(/[/]$/, '');
+  var problems = [];
+
+  var menu = (hexo.theme && hexo.theme.config && hexo.theme.config.menu) || {};
+  var inMenu = Object.keys(menu).some(function (key) {
+    return /^[/]topics[/]?[ ]*(?:[|][|]|$)/.test(String(menu[key]).trim());
+  });
+  if (configured && !inMenu) {
+    problems.push('  themes/next/_config.yml: no menu item links to /topics/ although topic_hubs is configured');
+  }
+  if (!configured && inMenu) {
+    problems.push('  themes/next/_config.yml: a menu item links to /topics/ but topic_hubs is empty, so the page is not generated');
+  }
+
+  var llmsFile = path.join(hexo.source_dir, 'llms.txt');
+  if (fs.existsSync(llmsFile)) {
+    var llms = fs.readFileSync(llmsFile, 'utf8');
+    if (configured) {
+      [siteUrl + '/topics/'].concat(hubs.map(function (hub) { return siteUrl + '/topics/' + hub.slug + '/'; })).forEach(function (url) {
+        if (llms.indexOf(url) === -1) problems.push('  source/llms.txt does not list ' + url + ' although topic_hubs is configured');
+      });
+    } else if (llms.indexOf(siteUrl + '/topics/') !== -1) {
+      problems.push('  source/llms.txt links to /topics/ but topic_hubs is empty, so the pages are not generated');
+    }
+  }
+
+  return problems;
+}
+
 // ------------------------------------------- 11. every hub member links back to its hub
 
 function checkHubBacklinks(hexo) {
   var hubs = hexo.config.topic_hubs || [];
-  if (!hubs.length) return Promise.resolve([]);
+  if (!hubs.length || hubsLib.validateHubs(hubs).length) return Promise.resolve([]);
 
   var siteUrl = (hexo.config.url || '').replace(/[/]$/, '');
   var assigned = hubsLib.assignHubs(hexo.locals.get('posts').toArray(), hubs);
@@ -420,8 +469,7 @@ function checkHubBacklinks(hexo) {
       chain = chain.then(function () {
         return readRoute(hexo, hexo.route.format(post.path)).then(function (page) {
           if (!page || page.indexOf(needle) === -1) {
-            problems.push('  ' + post.path + ': missing backlink to topic hub "' + entry.hub.slug +
-              '" (if topic_hubs rules changed, run `npm run clean:node22` first: rendered posts are cached in db.json)');
+            problems.push('  ' + post.path + ': missing backlink to topic hub "' + entry.hub.slug + '"');
           }
         });
       });
@@ -442,7 +490,8 @@ hexo.extend.filter.register('after_generate', function () {
     .concat(checkPostH1(hexo))
     .concat(checkRobotsGroups(hexo))
     .concat(checkEnglishEntryPoint(hexo))
-    .concat(checkLlmsTxtLinks(hexo));
+    .concat(checkLlmsTxtLinks(hexo))
+    .concat(checkTopicHubWiring(hexo));
 
   return readRoute(hexo, 'sitemap.xml').then(function (xml) {
     problems = problems.concat(checkSitemap(hexo, xml)).concat(checkTopicHubs(hexo, xml));

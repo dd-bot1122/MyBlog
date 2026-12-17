@@ -83,6 +83,16 @@ hexo.extend.generator.register('en-index', function (locals) {
     html += '</ul>\n';
   });
 
+  // The /topics/ hubs group these posts together with their Traditional Chinese counterparts.
+  var topicHubs = config.topic_hubs || [];
+  if (topicHubs.length) {
+    html += '<h2>Browse by topic</h2>\n<p>The <a href="' + esc(siteUrl) + '/topics/">topic hubs</a> group these posts with the Traditional Chinese ones on the same subject:</p>\n<ul>\n';
+    topicHubs.forEach(function (hub) {
+      html += '  <li><a href="' + esc(siteUrl + '/topics/' + hub.slug + '/') + '">' + esc(hub.title) + '</a></li>\n';
+    });
+    html += '</ul>\n';
+  }
+
   html += '<h2>Feeds</h2>\n<ul>\n' +
     '  <li><a href="' + esc(siteUrl) + '/planet-postgresql/atom.xml">PostgreSQL-only Atom feed</a> — English PostgreSQL posts only.</li>\n' +
     '  <li><a href="' + esc(siteUrl) + '/atom.xml">Full site Atom feed</a> — all posts, mostly Traditional Chinese.</li>\n' +

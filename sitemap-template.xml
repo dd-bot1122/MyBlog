@@ -9,7 +9,7 @@
     <loc>{{ config.url | uriencode }}en/</loc>
   </url>
   {# topic hubs come from `topic_hubs` in _config.yml; scripts/topic-hubs.js generates the pages #}
-  {% if config.topic_hubs %}
+  {% if config.topic_hubs and config.topic_hubs.length %}
   <url>
     <loc>{{ config.url | uriencode }}topics/</loc>
   </url>

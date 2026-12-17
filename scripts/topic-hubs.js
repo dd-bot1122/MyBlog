@@ -18,6 +18,7 @@ var esc = html.esc;
 hexo.extend.generator.register('topic-hubs', function (locals) {
   var config = hexo.config;
   var hubs = config.topic_hubs || [];
+  hubsLib.assertValidHubs(hubs);
   if (!hubs.length) return [];
 
   var siteUrl = (config.url || '').replace(/[/]$/, '');
@@ -32,12 +33,18 @@ hexo.extend.generator.register('topic-hubs', function (locals) {
   return routes;
 });
 
+/** The hub pages are lang=en; a Chinese post is marked so screen readers and search engines read it as Chinese. */
 function listItem(post, siteUrl) {
   var isEnglish = String(post.lang || '').toLowerCase() === 'en';
   var desc = html.stripTags(post.description).trim();
-  return '  <li><a href="' + esc(siteUrl + '/' + post.slug + '/') + '">' + esc(post.title) + '</a> ' +
+  return '  <li' + (isEnglish ? '' : ' lang="zh-Hant-TW"') + '><a href="' + esc(siteUrl + '/' + post.slug + '/') + '">' + esc(post.title) + '</a> ' +
     '<small>[' + (isEnglish ? 'EN' : '中文') + ' · ' + (post.date ? post.date.format('YYYY-MM-DD') : '') + ']</small>' +
     (desc ? '<br>' + esc(desc) : '') + '</li>\n';
+}
+
+/** /en/ lists the English posts by theme; the hubs mix both languages. Each links to the other. */
+function englishHubLink(siteUrl) {
+  return '<p><small>Only want English posts? See the <a href="' + esc(siteUrl + '/en/') + '">English articles hub</a>.</small></p>\n';
 }
 
 function hubRoute(entry, siteUrl) {
@@ -57,6 +64,8 @@ function hubRoute(entry, siteUrl) {
 
   body += '<h2>All posts (' + entry.posts.length + ')</h2>\n<ul>\n' +
     entry.posts.map(function (post) { return listItem(post, siteUrl); }).join('') + '</ul>\n';
+
+  body += englishHubLink(siteUrl);
 
   body += '<script type="application/ld+json">' + html.jsonForScript({
     '@context': 'https://schema.org',
@@ -79,7 +88,7 @@ function hubRoute(entry, siteUrl) {
     layout: ['page', 'post', 'index'],
     data: {
       title: hub.title,
-      description: hub.summary,
+      description: hub.description,
       keywords: hub.keywords || hub.title,
       lang: 'en',
       comments: false,
@@ -100,6 +109,8 @@ function indexRoute(assigned, siteUrl) {
       '<p>' + esc(entry.hub.summary) + '</p>\n' +
       '<p><small>' + entry.posts.length + ' posts</small></p>\n';
   });
+
+  body += englishHubLink(siteUrl);
 
   return {
     path: 'topics/index.html',
