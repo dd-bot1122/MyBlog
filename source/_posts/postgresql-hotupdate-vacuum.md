@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/postgresql-hotupdate-vacuum.png"
 title: postgresql HOT (heap only tuple) update 深入淺出
 date: 2021-10-03 20:30:11
 tags: [PostgreSQL,HOT-update,Vacuum,MVCC]

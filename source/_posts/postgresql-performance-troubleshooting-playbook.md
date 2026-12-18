@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/postgresql-performance-troubleshooting-playbook.png"
 title: PostgreSQL 效能調校實戰：從高 CPU、高記憶體到慢查詢的排查
 date: 2026-07-31 21:30:00
 tags: [PostgreSQL, Performance-Tuning, Troubleshooting, pg_stat_statements, EXPLAIN]
@@ -16,6 +18,8 @@ lang: zh-tw
 * [postgresql 執行計畫重要因子 (成本因子調教)](/postgresql-cost-factor-tuning/)
 * [Postgresql AutoVacuum 介紹](/postgresql-autovacuum/)
 * [PostgreSQL WAL 介紹](/postgresql-wal-introduce/)
+* [深入 PostgreSQL 變長度資料儲存：Varlena 與 TOAST 機制完整解析](/postgresql-varlena-toast-deep-dive/)
+* [postgresql Page 深入淺出](/postgresql-page-deepknow/)
 
 ## 前置作業：先把觀測能力打開
 

@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/pg-where-guard-rust-postgresql-extension.png"
 title: Building Safe PostgreSQL Extensions with Rust - Introducing pg_where_guard
 date: 2025-01-03 07:20:00
 tags: [Rust, PostgreSQL, Database-Safety, pgrx, Extension]
@@ -306,3 +308,7 @@ Whether you're looking to protect your database from accidental data loss or exp
 - [pg_where_guard GitHub Repository](https://github.com/isdaniel/pg_where_guard)
 - [pgrx Framework Documentation](https://github.com/pgcentralfoundation/pgrx)
 - [PostgreSQL Extension Development Guide](https://www.postgresql.org/docs/current/extend.html)
+
+## Further reading (Traditional Chinese)
+
+- [PostgreSQL 效能調校實戰：從高 CPU、高記憶體到慢查詢的排查](/postgresql-performance-troubleshooting-playbook/)

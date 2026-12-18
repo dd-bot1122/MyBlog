@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/pgtuner-mcp-ai-powered-postgresql-performance.png"
 title: AI-Powered PostgreSQL Performance Tuning with MCP - Introducing pgtuner_mcp
 date: 2025-01-13 10:30:00
 tags: [Python, PostgreSQL, MCP, AI, Performance-Tuning, Database-Optimization]
@@ -439,3 +441,7 @@ Whether you're a seasoned DBA looking to leverage AI for faster workflows or a d
 - [HypoPG Extension](https://github.com/HypoPG/hypopg)
 - [pg_stat_statements Documentation](https://www.postgresql.org/docs/current/pgstatstatements.html)
 
+## Further reading (Traditional Chinese)
+
+- [PostgreSQL 效能調校實戰：從高 CPU、高記憶體到慢查詢的排查](/postgresql-performance-troubleshooting-playbook/)
+- [深入 PostgreSQL 變長度資料儲存：Varlena 與 TOAST 機制完整解析](/postgresql-varlena-toast-deep-dive/)

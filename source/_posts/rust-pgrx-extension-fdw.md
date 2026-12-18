@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/rust-pgrx-extension-fdw.png"
 title: Building a PostgreSQL Foreign Data Wrapper (FDW) in Rust with pgrx
 date: 2025-06-30 22:30:11
 tags: [Rust, PostgreSQL,pgrx]
@@ -305,3 +307,8 @@ This post walked you through the basics of building a PostgreSQL FDW using Rust 
 
 
 If you'd like, I can help refine this post further, format it for Medium/Dev.to, or extend it with Redis connection examples. Would you like that?
+
+## Further reading (Traditional Chinese)
+
+- [深入 pgrx 機制：用 Rust 撰寫 PostgreSQL Extension 的底層原理與實戰](/pgrx-postgresql-extension-mechanism-deep-dive/)
+- [深入 pgrx 呼叫慣例：一個 Rust 值如何進出 PostgreSQL](/pgrx-calling-convention-deep-dive/)

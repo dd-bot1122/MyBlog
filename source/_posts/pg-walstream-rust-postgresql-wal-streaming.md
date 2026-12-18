@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/pg-walstream-rust-postgresql-wal-streaming.png"
 title: "pg-walstream: High-Performance PostgreSQL WAL Streaming in Rust"
 date: 2026-04-21 22:00:00
 tags: [Rust, PostgreSQL, logical-replication, WAL, CDC]

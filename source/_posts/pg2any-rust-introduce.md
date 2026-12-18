@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/pg2any-rust-introduce.png"
 title: "pg2any: A Rust CDC Library for Streaming PostgreSQL Changes to Any Database"
 date: 2025-09-09 21:10:43
 tags: [Rust, PostgreSQL, logical-replication, CDC]
