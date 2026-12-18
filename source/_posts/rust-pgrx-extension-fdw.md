@@ -3,6 +3,7 @@ photos:
     - "/images/og/rust-pgrx-extension-fdw.png"
 title: Building a PostgreSQL Foreign Data Wrapper (FDW) in Rust with pgrx
 date: 2025-06-30 22:30:11
+updated: 2026-12-18 18:00:00
 tags: [Rust, PostgreSQL,pgrx]
 categories: [Rust, pgrx, PostgreSQL]
 keywords: Rust,pgrx,PostgreSQL,FDW,Foreign-Data-Wrapper,extension,external-data

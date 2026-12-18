@@ -3,6 +3,7 @@ photos:
     - "/images/og/pg-migrator-online-postgresql-migration.png"
 title: "pg_dbmigrator: Near-Zero-Downtime PostgreSQL Migration with Online Mode"
 date: 2026-05-04 00:00:00
+updated: 2026-12-18 18:00:00
 tags: [Rust, PostgreSQL, logical-replication, migration, CDC]
 categories: [Rust, PostgreSQL, logical-replication]
 keywords: pg_dbmigrator,PostgreSQL,migration,online-migration,logical-replication,pg_dump,pg_restore,Rust,zero-downtime,cutover,CDC

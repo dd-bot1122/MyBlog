@@ -3,6 +3,7 @@ photos:
     - "/images/og/redis-fdw-rs.png"
 title: 【開源介紹】redis_fdw_rs：讓 PostgreSQL 直接查 Redis 的 FDW 擴充套件（Rust 編寫）
 date: 2025-08-16 11:12:43
+updated: 2026-12-18 18:00:00
 tags: [Rust,PostgreSQL,Redis,FDW,pgrx]
 categories: [Rust,PostgreSQL,Redis,FDW]
 keywords: Rust,PostgreSQL,Redis,FDW,pgrx,Foreign-Data-Wrapper,open-source
