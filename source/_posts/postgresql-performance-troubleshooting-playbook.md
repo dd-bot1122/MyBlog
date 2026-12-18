@@ -16,6 +16,8 @@ lang: zh-tw
 * [postgresql 執行計畫重要因子 (成本因子調教)](/postgresql-cost-factor-tuning/)
 * [Postgresql AutoVacuum 介紹](/postgresql-autovacuum/)
 * [PostgreSQL WAL 介紹](/postgresql-wal-introduce/)
+* [深入 PostgreSQL 變長度資料儲存：Varlena 與 TOAST 機制完整解析](/postgresql-varlena-toast-deep-dive/)
+* [postgresql Page 深入淺出](/postgresql-page-deepknow/)
 
 ## 前置作業：先把觀測能力打開
 

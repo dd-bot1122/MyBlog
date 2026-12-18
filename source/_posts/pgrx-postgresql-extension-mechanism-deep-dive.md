@@ -739,3 +739,4 @@ Rust + pgrx 真正讓 PostgreSQL extension 開發從「危險的系統程式設�
 - 站內相關文章:
   - [Building a PostgreSQL FDW in Rust with pgrx](/rust-pgrx-extension-fdw/)
   - [Building Safe PostgreSQL Extensions with Rust — pg_where_guard](/pg-where-guard-rust-postgresql-extension/)
+  - [深入 pgrx 呼叫慣例：一個 Rust 值如何進出 PostgreSQL](/pgrx-calling-convention-deep-dive/)

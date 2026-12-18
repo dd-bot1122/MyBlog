@@ -213,3 +213,7 @@ For anyone running PostgreSQL on Linux and needing to quickly identify resource-
 - [pg_pidstat GitHub Repository](https://github.com/isdaniel/pg_pidstat)
 - [pgrx — Rust Framework for PostgreSQL Extensions](https://github.com/pgcentralfoundation/pgrx)
 - [PostgreSQL pg_stat_activity Documentation](https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW)
+
+## Further reading (Traditional Chinese)
+
+- [PostgreSQL 效能調校實戰：從高 CPU、高記憶體到慢查詢的排查](/postgresql-performance-troubleshooting-playbook/)
