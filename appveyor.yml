@@ -19,20 +19,22 @@ build_script:
 artifacts:
   - path: public
 on_success:
-  - git config --global credential.helper store
-  - git config --global user.email "${GIT_USER_EMAIL}"
-  - git config --global user.name "${GIT_USER_NAME}"
-  - git clone --branch="${TARGET_BRANCH}" "${STATIC_SITE_REPO}" /tmp/static-site
-  - cd /tmp/static-site
-  - shopt -s extglob
-  - rm -rf !(.git)
-  - shopt -u extglob
-  - rsync -a "${APPVEYOR_BUILD_FOLDER}/public/" "/tmp/static-site/"
-  - git config --global core.ignorecase false
-  - git config core.ignorecase false
-  - git add -A
-  - git commit -m "Update Static Site" || echo "Nothing to commit, working tree clean."
-  - git push https://${access_token}:x-oauth-basic@github.com/${STATIC_SITE_REPO#https://github.com/} "${TARGET_BRANCH}"
+  - sh: |
+      if [ -n "$APPVEYOR_PULL_REQUEST_NUMBER" ]; then echo "PR build: skip deploy"; exit 0; fi
+      git config --global credential.helper store
+      git config --global user.email "${GIT_USER_EMAIL}"
+      git config --global user.name "${GIT_USER_NAME}"
+      git clone --branch="${TARGET_BRANCH}" "${STATIC_SITE_REPO}" /tmp/static-site
+      cd /tmp/static-site
+      shopt -s extglob
+      rm -rf !(.git)
+      shopt -u extglob
+      rsync -a "${APPVEYOR_BUILD_FOLDER}/public/" "/tmp/static-site/"
+      git config --global core.ignorecase false
+      git config core.ignorecase false
+      git add -A
+      git commit -m "Update Static Site" || echo "Nothing to commit, working tree clean."
+      git push https://${access_token}:x-oauth-basic@github.com/${STATIC_SITE_REPO#https://github.com/} "${TARGET_BRANCH}"
 notifications:
 - provider: Email
   to:
