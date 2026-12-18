@@ -26,3 +26,9 @@
 {% if page.path == 'en/index.html' %}
   <link rel="alternate" type="application/atom+xml" title="{{ config.title }} (PostgreSQL, English)" href="{{ config.url }}/planet-postgresql/atom.xml">
 {% endif %}
+
+{# Center summary/gallery images in post lists and post body #}
+<style>
+.post-gallery { text-align: center; }
+.post-gallery img, .post-body img { display: block; margin-left: auto; margin-right: auto; }
+</style>
