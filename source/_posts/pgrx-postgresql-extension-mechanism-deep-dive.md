@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/pgrx-postgresql-extension-mechanism-deep-dive.png"
 title: 深入 pgrx 機制：用 Rust 撰寫 PostgreSQL Extension 的底層原理與實戰
 date: 2026-05-17 10:50:42
 tags: [Rust, PostgreSQL, pgrx, Extension, FFI, SystemDesign]

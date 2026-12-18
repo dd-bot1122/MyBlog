@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/pg-where-guard-rust-postgresql-extension.png"
 title: Building Safe PostgreSQL Extensions with Rust - Introducing pg_where_guard
 date: 2025-01-03 07:20:00
 tags: [Rust, PostgreSQL, Database-Safety, pgrx, Extension]

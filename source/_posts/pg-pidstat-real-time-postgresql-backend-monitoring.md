@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/pg-pidstat-real-time-postgresql-backend-monitoring.png"
 title: "pg_pidstat: Real-Time Per-Backend CPU, Memory, and I/O Monitoring for PostgreSQL"
 date: 2026-04-27 10:00:00
 tags: [Rust, PostgreSQL, pgrx, Monitoring, Performance-Tuning]

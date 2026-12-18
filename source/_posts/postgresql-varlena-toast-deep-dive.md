@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/postgresql-varlena-toast-deep-dive.png"
 title: 深入 PostgreSQL 變長度資料儲存：Varlena 與 TOAST 機制完整解析
 date: 2026-06-16 14:30:00
 tags: [PostgreSQL, Storage, TOAST, Varlena, SystemDesign, Performance-Tuning]

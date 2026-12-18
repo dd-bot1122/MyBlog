@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/pgtuner-mcp-ai-powered-postgresql-performance.png"
 title: AI-Powered PostgreSQL Performance Tuning with MCP - Introducing pgtuner_mcp
 date: 2025-01-13 10:30:00
 tags: [Python, PostgreSQL, MCP, AI, Performance-Tuning, Database-Optimization]

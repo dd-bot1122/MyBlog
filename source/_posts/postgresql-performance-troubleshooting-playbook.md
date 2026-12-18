@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/postgresql-performance-troubleshooting-playbook.png"
 title: PostgreSQL 效能調校實戰：從高 CPU、高記憶體到慢查詢的排查
 date: 2026-07-31 21:30:00
 tags: [PostgreSQL, Performance-Tuning, Troubleshooting, pg_stat_statements, EXPLAIN]

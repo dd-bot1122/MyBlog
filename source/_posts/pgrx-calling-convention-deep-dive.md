@@ -1,4 +1,6 @@
 ---
+photos:
+    - "/images/og/pgrx-calling-convention-deep-dive.png"
 title: 深入 pgrx 呼叫慣例：一個 Rust 值如何進出 PostgreSQL
 date: 2026-07-03 21:15:30
 tags: [Rust, PostgreSQL, pgrx, Datum, FFI, SystemDesign]
