@@ -3,6 +3,7 @@ photos:
     - "/images/og/pg-walstream-rust-postgresql-wal-streaming.png"
 title: "pg-walstream: High-Performance PostgreSQL WAL Streaming in Rust"
 date: 2026-04-21 22:00:00
+updated: 2026-12-18 18:00:00
 tags: [Rust, PostgreSQL, logical-replication, WAL, CDC]
 categories: [Rust, PostgreSQL, logical-replication]
 keywords: Rust,PostgreSQL,WAL,logical-replication,CDC,Change-Data-Capture,pg-walstream,real-time,event-driven

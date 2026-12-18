@@ -3,6 +3,7 @@ photos:
     - "/images/og/pgrx-postgresql-extension-mechanism-deep-dive.png"
 title: 深入 pgrx 機制：用 Rust 撰寫 PostgreSQL Extension 的底層原理與實戰
 date: 2026-05-17 10:50:42
+updated: 2026-12-18 18:00:00
 tags: [Rust, PostgreSQL, pgrx, Extension, FFI, SystemDesign]
 categories: [Rust, PostgreSQL, pgrx]
 keywords: pgrx,Rust,PostgreSQL,extension,FFI,bindgen,Datum,MemoryContext,setjmp,longjmp,timescale-extension-utils,pg_fn,pg_agg,pg_module,V1-calling-convention

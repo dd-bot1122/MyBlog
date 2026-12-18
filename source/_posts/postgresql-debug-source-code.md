@@ -3,6 +3,7 @@ photos:
     - "/images/og/postgresql-debug-source-code.png"
 title: postgresql source code install
 date: 2022-09-03 12:30:11
+updated: 2026-12-18 18:00:00
 tags: [Database,PostgreSQL]
 categories: [PostgreSQL]
 keywords: PostgreSQL,source-code,compile,install,Ubuntu,debug,open-source,RDBMS
