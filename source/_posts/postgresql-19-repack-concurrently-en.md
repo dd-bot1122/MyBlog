@@ -8,6 +8,9 @@ categories: [PostgreSQL, Vacuum]
 keywords: PostgreSQL 19,REPACK,REPACK CONCURRENTLY,VACUUM FULL,table bloat,pg_repack,online table rewrite
 description: "PostgreSQL 19 adds REPACK. REPACK (CONCURRENTLY) rewrites a bloated table and returns space to the OS while reads and writes continue, taking only a brief ACCESS EXCLUSIVE lock at the final swap. Here is how it compares to VACUUM FULL, CLUSTER, and pg_repack, plus its limits and an upgrade checklist."
 lang: en
+hreflang:
+    zh-TW: /postgresql-19-repack-concurrently/
+    en: /postgresql-19-repack-concurrently-en/
 ---
 
 Every long-lived PostgreSQL table eventually bloats: rows are updated and deleted, but the table file never shrinks. Until now, returning that space to the operating system meant `VACUUM FULL` or `CLUSTER` — both take an `ACCESS EXCLUSIVE` lock, i.e. downtime — or the external `pg_repack` extension, which works well but needs separate installation and triggers.
