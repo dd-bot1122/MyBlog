@@ -26,3 +26,12 @@
 {% if page.path == 'en/index.html' %}
   <link rel="alternate" type="application/atom+xml" title="{{ config.title }} (PostgreSQL, English)" href="{{ config.url }}/planet-postgresql/atom.xml">
 {% endif %}
+
+{# Topic hub pages render with .use-motion opacity:0 but the motion integrator
+   never completes there, leaving the whole content invisible. Force visible. #}
+<style>
+.use-motion .brand, .use-motion .site-title, .use-motion .site-subtitle,
+.use-motion .menu-item, .use-motion .post-block, .use-motion .post-header,
+.use-motion .post-body, .use-motion .pagination, .use-motion .comments,
+.use-motion .collection-header { opacity: 1 !important; }
+</style>
