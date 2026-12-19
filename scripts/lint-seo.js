@@ -20,6 +20,8 @@
  *   9. Topic hubs (/topics/): topic_hubs config well-formed, pages generated and in the sitemap, start_here
  *      and exclude consistent with the rules, menu and llms.txt following the config
  *  10. Every hub member links back to its hub, and no other page (listing pages, other posts) does
+ *  11. hreflang translation pairs are symmetric: every declared alternate exists and
+ *      declares the identical set back (one-way hreflang is ignored by search engines)
  *
  * Run automatically on `hexo generate`.
  */
@@ -479,8 +481,46 @@ function checkHubBacklinks(hexo) {
   return chain.then(function () { return problems; });
 }
 
-// ---------------------------------------------------------------- registration
+// ---------------------------------------------------------------- 11. hreflang pairs
+function checkHreflangPairs(hexo) {
+  var problems = [];
+  var bySlug = {};
+  var posts = hexo.locals.get('posts').toArray();
+  posts.forEach(function (p) { bySlug[p.slug] = p; });
 
+  function signature(map) {
+    return Object.keys(map).sort().map(function (code) {
+      return code + '=' + String(map[code]);
+    }).join(' ');
+  }
+
+  posts.forEach(function (p) {
+    if (!p.hreflang || typeof p.hreflang !== 'object') return;
+    var codes = Object.keys(p.hreflang);
+    if (codes.length < 2) {
+      problems.push('  hreflang: ' + p.slug + ' declares fewer than two alternates');
+      return;
+    }
+    var selfPath = '/' + p.slug + '/';
+    var declaresSelf = codes.some(function (code) { return String(p.hreflang[code]) === selfPath; });
+    if (!declaresSelf) {
+      problems.push('  hreflang: ' + p.slug + ' does not declare itself (' + selfPath + ')');
+    }
+    codes.forEach(function (code) {
+      var target = String(p.hreflang[code]);
+      var slug = target.replace(/^\/|\/$/g, '');
+      var other = bySlug[slug];
+      if (!other) {
+        problems.push('  hreflang: ' + p.slug + ' points ' + code + ' at missing post ' + target);
+      } else if (!other.hreflang || signature(other.hreflang) !== signature(p.hreflang)) {
+        problems.push('  hreflang: ' + slug + ' does not declare the same alternate set back to ' + p.slug);
+      }
+    });
+  });
+  return problems;
+}
+
+// ---------------------------------------------------------------- registration
 hexo.extend.filter.register('after_generate', function () {
   var postDir = path.join(hexo.source_dir, '_posts');
 
@@ -491,7 +531,8 @@ hexo.extend.filter.register('after_generate', function () {
     .concat(checkRobotsGroups(hexo))
     .concat(checkEnglishEntryPoint(hexo))
     .concat(checkLlmsTxtLinks(hexo))
-    .concat(checkTopicHubWiring(hexo));
+    .concat(checkTopicHubWiring(hexo))
+    .concat(checkHreflangPairs(hexo));
 
   return readRoute(hexo, 'sitemap.xml').then(function (xml) {
     problems = problems.concat(checkSitemap(hexo, xml)).concat(checkTopicHubs(hexo, xml));
