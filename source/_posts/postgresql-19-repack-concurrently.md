@@ -1,6 +1,7 @@
 ---
 title: PostgreSQL 19 REPACK：不用停機回收表膨脹，代價是什麼？
 date: 2026-12-19 09:16:00
+updated: 2026-12-19 21:00:00
 tags: [PostgreSQL,REPACK,Vacuum,PostgreSQL-19]
 categories: [PostgreSQL,Vacuum]
 keywords: PostgreSQL 19,REPACK,REPACK CONCURRENTLY,VACUUM FULL,table bloat,pg_repack,膨脹回收
