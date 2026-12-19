@@ -39,6 +39,22 @@ PostgreSQL 的 MVCC 讓 UPDATE 和 DELETE 不會立刻刪掉舊版本，而是�
 | `REPACK`（PG19） | 是 | 依模式而定 | 核心內建 |
 | `REPACK (CONCURRENTLY)`（PG19） | 是 | 大部分時間不擋讀寫，最後換檔短暫獨佔鎖 | 併發模式，限制見下節 |
 
+## CONCURRENTLY 怎麼追變更：logical decoding，不是觸發器
+
+`REPACK (CONCURRENTLY)` 最值得看的是：舊表還在被寫入時，新檔怎麼保持同步。`pg_repack` 用觸發器把變更記進 log 表；核心 REPACK 改用 logical decoding——就是 logical replication 與 CDC 背後那套機制：
+
+1. 拿 snapshot，把 live tuple 複製到新表檔，同時建新的索引檔。主階段只拿 `SHARE UPDATE EXCLUSIVE`，讀寫照常打在舊檔上。
+2. 一個暫時的 logical replication slot 捕捉複製期間對舊表的所有變更。這些變更要等複製完成才能套用，先累積成 backlog（大了會落到暫存檔）。
+3. 把捕捉到的變更套用到新檔，接著短暫拿 `ACCESS EXCLUSIVE` 鎖、補套這段時間新進來的變更、換檔、刪舊檔。
+
+這個設計帶來三個後果：
+
+- **Replica identity 不是選配。** Logical decoding 必須能指出每筆捕捉到的 `UPDATE`/`DELETE` 對應哪一列，所以 `CONCURRENTLY` 要求主鍵或 index-based replica identity（細節見下節限制）。
+- **不用事先把 `wal_level` 設成 `logical`。** PG19 之前，任何用 logical decoding 的功能都要這個設定加一次重啟；PG19 在第一個 logical slot 建立時自動把 *effective* WAL level 升到 `logical`（可用新的 `effective_wal_level` 觀察），所以預設的 `wal_level = replica` 就夠，只有 `minimal` 仍會擋下 `CONCURRENTLY`。REPACK 另有自己的 slot 池 `max_repack_replication_slots`（預設 5），併發 repack 不會跟你的 replication slot 搶名額。
+- **Backlog 是成本中心。** 熱表在重寫期間持續產生變更，全部要 decode 再 replay，slot 存在期間也會擋住 WAL 回收。這是拿掉觸發器的代價：來源表沒有觸發器開銷與 log 表，但 WAL 保留與 decode/replay 工作量跟重寫期間的寫入速率成正比。
+
+這跟我在 [pg-walstream](/pg-walstream-rust-postgresql-wal-streaming/) 與 [pg2any](/pg2any-rust-introduce/) 用的是同一條 logical-decoding 串流——REPACK 等於 PostgreSQL 消費自己的 CDC feed 來讓重寫中的表保持最新。
+
 ## REPACK 語法與限制
 
 基本用法：
