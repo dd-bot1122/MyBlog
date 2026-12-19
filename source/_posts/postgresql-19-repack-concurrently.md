@@ -8,6 +8,9 @@ description: "PostgreSQL 19 新增 REPACK 指令，REPACK (CONCURRENTLY) 大部�
 photos:
     - "/images/og/postgresql-19-repack-concurrently.png"
 lang: zh-tw
+hreflang:
+    zh-TW: /postgresql-19-repack-concurrently/
+    en: /postgresql-19-repack-concurrently-en/
 ---
 
 ## 前言
@@ -155,3 +158,5 @@ SELECT * FROM pgstattuple('repack_demo');
 REPACK 是 PostgreSQL 19 最有感的新功能之一：膨脹回收從「要停機或裝擴充」變成核心內建的一條指令。`REPACK (CONCURRENTLY)` 的代價是磁碟暫存、WAL 量與併發追蹤成本，這些都可以用上面的實測方法量化，再決定排程策略。
 
 實測數字回填後，值得再補上與 `pg_repack` 的對照，看看核心實作是否已經能完全取代外部擴充。
+
+English version: [PostgreSQL 19 REPACK: VACUUM FULL Without the Downtime](/postgresql-19-repack-concurrently-en/)
