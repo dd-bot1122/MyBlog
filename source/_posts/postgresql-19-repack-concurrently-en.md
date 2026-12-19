@@ -40,17 +40,13 @@ MVCC means `UPDATE` and `DELETE` leave dead tuples behind for vacuum to reclaim 
 The interesting part of `REPACK (CONCURRENTLY)` is how it keeps the new file in sync while the old table is still being written. `pg_repack` does this with triggers that record changes into a log table. Core REPACK instead reuses logical decoding — the same machinery behind logical replication and CDC:
 
 1. Take a snapshot and copy the live tuples into a new table file, building new index files alongside. The main phase holds only `SHARE UPDATE EXCLUSIVE`, so reads and writes continue against the old files.
-
 2. A temporary logical replication slot captures every change made to the old table during the copy. Those changes cannot be applied until the copy finishes, so they accumulate as a backlog (in temporary files if it grows).
-
 3. Apply the captured changes to the new files, then take a brief `ACCESS EXCLUSIVE` lock, apply whatever arrived in the meantime, swap the files, and drop the old ones.
 
 Three consequences follow from that design:
 
 - **Replica identity is not optional.** Logical decoding has to identify which row each captured `UPDATE`/`DELETE` refers to, which is why `CONCURRENTLY` requires a primary key or an index-based replica identity (details in the limits below).
-
 - **You no longer need `wal_level = logical` up front.** Before PG19, anything using logical decoding needed that setting plus a restart. PG19 raises the *effective* WAL level to `logical` automatically when the first logical slot is created (watch it via the new `effective_wal_level` setting), so the default `wal_level = replica` is enough; only `minimal` still rules `CONCURRENTLY` out. REPACK also gets its own slot pool, `max_repack_replication_slots` (default 5), so concurrent repacks do not compete with your replication slots.
-
 - **The backlog is the cost center.** A hot table keeps generating changes that must be decoded and replayed, and the slot holds back WAL recycling while it exists. That is the trade for dropping triggers: no trigger overhead or log table on the source, but WAL retention and decode/replay work proportional to write rate during the rewrite.
 
 This is the same logical-decoding stream I build on in [pg-walstream](/pg-walstream-rust-postgresql-wal-streaming/) and [pg2any](/pg2any-rust-introduce/) — REPACK is effectively PostgreSQL consuming its own CDC feed to keep a rewritten table current.
