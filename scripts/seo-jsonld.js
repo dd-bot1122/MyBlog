@@ -175,6 +175,26 @@ hexo.extend.filter.register('after_render:html', function (str, data) {
     graphItems.push(person);
   }
 
+  // Paired translations declare the same `hreflang:` map in frontmatter; emit the
+  // full alternate set (self included) on every version, as search engines ignore
+  // one-way annotations. x-default points at the English version when present.
+  if (isPost && page.hreflang && typeof page.hreflang === 'object') {
+    var alternates = [];
+    Object.keys(page.hreflang).forEach(function (code) {
+      var target = String(page.hreflang[code] || '');
+      if (/^[a-zA-Z-]+$/.test(code) && /^\/[a-z0-9\-\/]*$/i.test(target)) {
+        alternates.push({ code: code, url: siteUrl + target });
+      }
+    });
+    if (alternates.length > 1) {
+      alternates.forEach(function (alt) {
+        injection += '<link rel="alternate" hreflang="' + alt.code + '" href="' + alt.url + '">\n';
+      });
+      var xDefault = alternates.filter(function (alt) { return alt.code === 'en'; })[0] || alternates[0];
+      injection += '<link rel="alternate" hreflang="x-default" href="' + xDefault.url + '">\n';
+    }
+  }
+
   injection += jsonLd({ '@context': 'https://schema.org', '@graph': graphItems });
 
   return insertBeforeHeadEnd(str, injection);
