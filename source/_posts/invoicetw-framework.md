@@ -188,3 +188,8 @@ public class QryWinningListModel
 Ps:這次我除了使用 **工廠模式,也有用到樣板模式,代理模式** 剩下兩個模式讓大家來找看看吧^^
 
 > 一般來說很少只用一個模式就可以解決一個問題的，通常都是配合使用
+
+## 相關文章
+
+- [【C#】 AOP輕型框架  AwesomeProxy.Net 介紹使用](/awesomeproxy-net/)
+- [MessageWorkerPool framework introduction](/mq-workerpool-introduction/)

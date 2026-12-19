@@ -114,3 +114,8 @@ Simple Code：
 AOP核心思想就是代理模式。
 
 本篇只先介紹如何使用，後續有時間會再補充代理模式細節！
+
+## 相關文章
+
+- [AOP Lock Architecture](/aop-lock-mechanism/)
+- [Autofac (IOC)容器介紹](/autofac-introduce/)

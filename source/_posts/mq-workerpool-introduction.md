@@ -199,3 +199,8 @@ public class MessageOutputTask
 ```
 
 此專案還包括 integration、unit test 和 github action pipeline。雖然 API 文件（專案仍在 beta 階段），但我計劃在未來逐步添加。如果您對此專案有任何想法或建議，請隨時創建問題或發送 PR。
+
+## 相關文章
+
+- [高併發系統系列-非同步 MQ-WorkerPool 架構 Poc](/mq-worker-system/)
+- [.Net使用RabbitMq EasyNetQ介紹](/easy-net-mq-introduce/)

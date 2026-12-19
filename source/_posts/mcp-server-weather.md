@@ -152,3 +152,8 @@ python -m mcp_weather_server
 ## 結語
 
 Weather MCP Server 是一個輕量、無需 API 金鑰的天氣資訊服務，適合用於教育、研究或原型開發。透過 MCP 的整合能力，可以輕鬆地將天氣查詢功能加入到各種自動化或智慧應用中。
+
+## 相關文章
+
+- [AI-Powered PostgreSQL Performance Tuning with MCP - Introducing pgtuner_mcp](/pgtuner-mcp-ai-powered-postgresql-performance/)
+- [用 Azure 打造 AI 作曲網站：輸入想法或自己的歌詞，十幾分鐘後得到一首完整的歌](/ai-music-azure-serverless-gpu/)
