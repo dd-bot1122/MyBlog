@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-varlena-toast-deep-dive.png"
 title: 深入 PostgreSQL 變長度資料儲存：Varlena 與 TOAST 機制完整解析
 date: 2026-06-16 14:30:00
-updated: 2026-12-18 18:00:00
+updated: 2026-12-20 12:49:00
 tags: [PostgreSQL, Storage, TOAST, Varlena, SystemDesign, Performance-Tuning]
 categories: [PostgreSQL, SystemDesign]
 keywords: PostgreSQL,Varlena,TOAST,The-Oversized-Attribute-Storage-Technique,varattrib_1b,varattrib_4b,varattrib_1b_e,varatt_external,pglz,lz4,chunk,TOAST_TUPLE_THRESHOLD,TOAST_MAX_CHUNK_SIZE,storage-strategy,EXTENDED,EXTERNAL,MAIN,PLAIN,detoast,expanded-datum
@@ -398,3 +398,4 @@ PostgreSQL 的 Varlena / TOAST 設計可以用三句話概括:
 - 相關文章: [PostgreSQL WAL (Write-Ahead Logging) 機制介紹](/postgresql-wal-introduce/)
 
 - 相關文章: [PostgreSQL 效能調校實戰：從高 CPU、高記憶體到慢查詢的排查](/postgresql-performance-troubleshooting-playbook/)
+- 相關文章: [pgvector 向量為什麼慢？HNSW 之外，先看 TOAST、halfvec 與 STORAGE PLAIN](/pgvector-toast-halfvec-hnsw/)
