@@ -104,7 +104,8 @@ function prepareContent(content, siteUrl) {
     /<script\b[^>]*\/?>/gi,
     /<ins\b[^>]*adsbygoogle[\s\S]*?<\/ins[^>]*>/gi,
     /<amp-auto-ads\b[\s\S]*?<\/amp-auto-ads[^>]*>/gi,
-    /<p><strong>此文作者<\/strong>[\s\S]*?<\/p>/g
+    /<p><strong>此文作者<\/strong>[\s\S]*?<\/p>/g,
+    /<p><strong>Author<\/strong>: Daniel Shih[\s\S]*?<\/p>/g
   ].forEach(function (pattern) {
     html = replaceUntilStable(html, pattern, '');
   });
