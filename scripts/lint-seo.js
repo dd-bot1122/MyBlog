@@ -22,6 +22,9 @@
  *  10. Every hub member links back to its hub, and no other page (listing pages, other posts) does
  *  11. hreflang translation pairs are symmetric: every declared alternate exists and
  *      declares the identical set back (one-way hreflang is ignored by search engines)
+ *  12. English posts render the English attribution footer, never the Chinese one
+ *      (scripts/post-attribution.js; the old hexo-addlink config put 此文作者 on
+ *      every English landing page)
  *
  * Run automatically on `hexo generate`.
  */
@@ -520,6 +523,22 @@ function checkHreflangPairs(hexo) {
   return problems;
 }
 
+// ---------------------------------------------------------------- 12. English attribution footer
+function checkEnglishAttribution(hexo) {
+  var problems = [];
+  hexo.locals.get('posts').toArray().forEach(function (p) {
+    if (String(p.lang || '').toLowerCase() !== 'en') return;
+    var content = String(p.content || '');
+    if (content.indexOf('此文作者') !== -1 || content.indexOf('版權聲明') !== -1) {
+      problems.push('  attribution: English post ' + p.slug + ' renders the Chinese footer');
+    }
+    if (content.indexOf('<strong>Author</strong>: Daniel Shih') === -1) {
+      problems.push('  attribution: English post ' + p.slug + ' is missing the English footer');
+    }
+  });
+  return problems;
+}
+
 // ---------------------------------------------------------------- registration
 hexo.extend.filter.register('after_generate', function () {
   var postDir = path.join(hexo.source_dir, '_posts');
@@ -532,7 +551,8 @@ hexo.extend.filter.register('after_generate', function () {
     .concat(checkEnglishEntryPoint(hexo))
     .concat(checkLlmsTxtLinks(hexo))
     .concat(checkTopicHubWiring(hexo))
-    .concat(checkHreflangPairs(hexo));
+    .concat(checkHreflangPairs(hexo))
+    .concat(checkEnglishAttribution(hexo));
 
   return readRoute(hexo, 'sitemap.xml').then(function (xml) {
     problems = problems.concat(checkSitemap(hexo, xml)).concat(checkTopicHubs(hexo, xml));
