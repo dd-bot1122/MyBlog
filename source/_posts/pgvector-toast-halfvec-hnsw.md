@@ -6,7 +6,7 @@ categories: [PostgreSQL, Performance-Tuning]
 keywords: pgvector,PostgreSQL,TOAST,halfvec,HNSW,STORAGE PLAIN,detoast,iterative index scan,vector storage,embedding
 description: "1536 維 vector 佔 6152 bytes，早就超過 TOAST 閾值。本文從儲存大小、detoast、planner 成本估算一路拆到 halfvec 與 STORAGE PLAIN 的取捨，附可重現 SQL 與 recall 驗證方法；效能數字待實測回填，不編造 benchmark。"
 lang: zh-tw
-updated: 2026-12-20 13:49:00
+updated: 2026-12-20 19:49:00
 photos:
     - "/images/og/pgvector-toast-halfvec-hnsw.png"
 ---
@@ -50,9 +50,9 @@ PostgreSQL 的 TOAST 觸發點約在 tuple 超過 2 KB（`TOAST_TUPLE_THRESHOLD`
 
 pgvector 官方 Troubleshooting 明講：planner 的成本估算不考慮 out-of-line storage，所以一張實際很大的表，在 planner 眼中可能「看起來很小」，平行掃描（parallel table scan）被低估、選不出來，exact search 因此跑成 serial scan。官方給的兩個解法是調低平行掃描門檻參數，或把向量改成 inline 儲存（`SET STORAGE PLAIN`）。換句話說，TOAST 在這裡扭曲的不是 I/O，是**計畫選擇**。
 
-### 3. 壓縮嘗試多半是白工
+### 3. 預設不壓縮，TOAST 裡是完整大小
 
-`EXTENDED` 策略會先嘗試壓縮再 out-of-line。embedding 是高熵的浮點數陣列，pglz/lz4 對它幾乎壓不動，於是每次寫入都付一次壓縮嘗試的 CPU，換不到空間。先查你的欄位實際是哪種 storage，不要用猜的：
+pgvector 型別的預設 storage 是 `EXTERNAL`（`vector` 自 0.6 起即如此），不是一般 varlena 常見的 `EXTENDED`：允許 out-of-line、但不嘗試壓縮。所以 1536 維向量進 TOAST 後仍是完整的 6152 bytes 切塊存放，沒有壓縮省下的空間，也沒有壓縮嘗試的 CPU。反過來說，若你手動把欄位改成 `EXTENDED` 或 `MAIN`，高熵的浮點數陣列多半壓不動，只會多付嘗試的 CPU。先查你的欄位實際是哪種 storage，不要用猜的：
 
 ```sql
 SELECT attname, attstorage
@@ -65,7 +65,7 @@ WHERE attrelid = 'items'::regclass AND attnum > 0 AND NOT attisdropped;
 
 ### `vector` + 預設 storage
 
-主表 tuple 小，非向量欄位的掃描與更新便宜；代價是上面三個稅：detoast、planner 低估、壓縮白工。適合向量查詢佔比低、表以一般 OLTP 欄位為主的場景。
+主表 tuple 小，非向量欄位的掃描與更新便宜；代價是上面三個稅：detoast、planner 低估、TOAST 不壓縮的完整體積。適合向量查詢佔比低、表以一般 OLTP 欄位為主的場景。
 
 ### `halfvec`：先把 working set 砍半
 
@@ -75,7 +75,7 @@ WHERE attrelid = 'items'::regclass AND attnum > 0 AND NOT attisdropped;
 
 ### `STORAGE PLAIN`：把向量塞回 heap page
 
-`PLAIN` 禁止壓縮與 out-of-line，向量直接住在主表 tuple 裡。官方說這是「best performance」的儲存方式，理由對應前面的稅：沒有 detoast、planner 看到的表大小是真的、沒有壓縮白工。
+`PLAIN` 禁止壓縮與 out-of-line，向量直接住在主表 tuple 裡。官方說這是「best performance」的儲存方式，理由對應前面的稅：沒有 detoast、planner 看到的表大小是真的。
 
 代價同樣真實：
 
@@ -179,7 +179,7 @@ SET hnsw.max_scan_tuples = 20000;         -- 預設 20000，防止無止境掃�
 ## 六、實務檢查清單
 
 1. 先算大小：`4 * dims + 8`（或 halfvec 的 `2 * dims + 8`），超過約 2 KB 就假設它在 TOAST 裡，用 `pg_relation_size(reltoastrelid)` 證實，不要猜。
-2. 查 `attstorage`，確認欄位實際 storage 策略；高熵浮點陣列不要付壓縮嘗試的 CPU。
+2. 查 `attstorage`，確認欄位實際 storage 策略；預設 `EXTERNAL`（x）不壓縮，手動改 `EXTENDED`/`MAIN` 只會多付壓不動的壓縮嘗試。
 3. 表格優先考慮 `halfvec` 縮小 working set，但上線前用 exact vs approximate 量 recall@k，不接受「感覺沒差」。
 4. 向量查詢是主要負載時評估 `STORAGE PLAIN`（常與 halfvec 搭配）；非向量欄位查詢/更新佔比高時，PLAIN 的一頁一列代價可能更貴。
 5. 3072 維以上：`vector` 建不了 HNSW（上限 2000），用 `halfvec`（上限 4000）或 binary quantization + re-rank。
