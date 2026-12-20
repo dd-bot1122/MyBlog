@@ -6,7 +6,7 @@
 
 - Author: Daniel Shih
 - Topics: PostgreSQL, Software Engineering, Source Code Analysis, AI, C#, ASP.NET, Rust
-- Language: Traditional Chinese (zh-tw)
+- Language: Traditional Chinese (zh-tw), English articles under /en/
 - URL: https://isdaniel.github.io/
 
 ## Content Index
@@ -22,6 +22,17 @@
 - [Atom Feed](https://isdaniel.github.io/atom.xml)
 - [PostgreSQL-only Atom Feed (English)](https://isdaniel.github.io/planet-postgresql/atom.xml)
 - [Sitemap](https://isdaniel.github.io/sitemap.xml)
+
+## Key Articles
+
+- [PostgreSQL 19 REPACK (CONCURRENTLY): reclaiming table bloat without downtime, and what it costs (English)](https://isdaniel.github.io/postgresql-19-repack-concurrently-en/)
+- [PostgreSQL 19 REPACK：不用停機回收表膨脹，代價是什麼？](https://isdaniel.github.io/postgresql-19-repack-concurrently/)
+- [pgvector × TOAST：向量被 TOAST 推走的成本、halfvec 與 HNSW](https://isdaniel.github.io/pgvector-toast-halfvec-hnsw/)
+- [PostgreSQL Varlena 與 TOAST 深挖](https://isdaniel.github.io/postgresql-varlena-toast-deep-dive/)
+- [PostgreSQL 效能排查實戰](https://isdaniel.github.io/postgresql-performance-troubleshooting-playbook/)
+- [pgrx 呼叫慣例深挖](https://isdaniel.github.io/pgrx-calling-convention-deep-dive/)
+- [pg-walstream: PostgreSQL WAL streaming in Rust](https://isdaniel.github.io/pg-walstream-rust-postgresql-wal-streaming/)
+- [pgtuner_mcp: AI-powered PostgreSQL performance tuning](https://isdaniel.github.io/pgtuner-mcp-ai-powered-postgresql-performance/)
 
 ## Key Topics
 
