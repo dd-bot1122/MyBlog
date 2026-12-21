@@ -1,10 +1,11 @@
 ---
 title: Instrument Any App Instantly Using OpenTelemetry_SideCar
 date: 2025-06-01 22:30:11
+updated: 2026-12-21 19:00:00
 tags: [C#,Rust,OpenTelemetry,Sidecar,Observability]
 categories: [Rust,C#,OpenTelemetry]
 keywords: OpenTelemetry,Sidecar,Rust,C#,observability,metrics,traces,Prometheus,Jaeger,non-intrusive-instrumentation
-description: "OpenTelemetry SideCar is a standalone sidecar proxy that exports metrics and traces without code changes, making it a good fit for monitoring legacy or closed-source applications."
+description: "OpenTelemetry SideCar is a standalone sidecar proxy that exports metrics and traces without code changes — a fit for legacy and multi-language systems."
 lang: en
 ---
 ## introduce
