@@ -1,10 +1,11 @@
 ---
 title: Understand TLS/SSL networking flow
 date: 2024-11-11 22:30:11
+updated: 2026-12-21 19:00:00
 tags: [ssl,tls]
 categories: [ssl,tls]
 keywords: SSL,TLS,HTTPS,security,certificate,handshake,encryption
-description: "An illustrated walkthrough of the TLS/SSL handshake, from ClientHello to session key generation, covering TLS 1.2 certificate verification and how encryption is established."
+description: "An illustrated walkthrough of the TLS/SSL handshake, from ClientHello to session keys: TLS 1.2 certificates, key exchange, and how encryption is established."
 lang: en
 ---
 ## Foreword
