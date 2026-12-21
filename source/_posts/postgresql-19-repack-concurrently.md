@@ -1,11 +1,11 @@
 ---
 title: PostgreSQL 19 REPACK：不用停機回收表膨脹，代價是什麼？
 date: 2026-12-19 09:16:00
-updated: 2026-12-19 21:00:00
+updated: 2026-12-21 19:00:00
 tags: [PostgreSQL,REPACK,Vacuum,PostgreSQL-19]
 categories: [PostgreSQL,Vacuum]
 keywords: PostgreSQL 19,REPACK,REPACK CONCURRENTLY,VACUUM FULL,table bloat,pg_repack,膨脹回收
-description: "PostgreSQL 19 新增 REPACK 指令，REPACK (CONCURRENTLY) 大部分時間不擋讀寫、只在最後換檔時短暫拿獨佔鎖，即可回收表膨脹，取代 VACUUM FULL 與 CLUSTER。本文對照舊工具、整理 REPACK 的原理、限制、驗證 SQL 與升級檢查清單；耗時與 WAL 量等數字待實測回填。"
+description: "PostgreSQL 19 新增 REPACK (CONCURRENTLY)：大部分時間不擋讀寫、最後換檔短暫獨佔鎖即可回收表膨脹，取代 VACUUM FULL 與 CLUSTER。對照舊工具與限制。"
 photos:
     - "/images/og/postgresql-19-repack-concurrently.png"
 lang: zh-tw
