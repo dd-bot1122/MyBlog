@@ -3,16 +3,17 @@ photos:
     - "/images/og/postgresql-18-async-io-skip-scan-deep-dive.png"
 title: PostgreSQL 18 深度解析：非同步 I/O（AIO）與 B-tree Skip Scan 如何改變讀取路徑
 date: 2026-12-21 09:16:00
+updated: 2026-12-21 17:49:00
 tags: [PostgreSQL, Performance-Tuning, B-tree, EXPLAIN]
 categories: [PostgreSQL, Performance-Tuning]
 keywords: PostgreSQL 18,async IO,AIO,io_method,io_workers,io_uring,effective_io_concurrency,pg_aios,skip scan,B-tree,Index Searches,multicolumn index
-description: "PostgreSQL 18 兩個改變讀取路徑的機制：AIO 讓 backend 一次排入多個 read（io_method=worker/io_uring/sync、effective_io_concurrency 預設 16、pg_aios 觀測），skip scan 讓複合 B-tree 在缺前導欄條件時逐一 distinct 值搜尋。本文拆機制、邊界與取捨，附可重現 SQL；效能數字待實測回填，不編造 benchmark。"
+description: "PostgreSQL 18 AIO 與 B-tree skip scan 深度解析：io_method 三模式、effective_io_concurrency 預設 16、pg_aios 觀測，及缺前導欄時 skip scan 的成本與邊界，附可重現 SQL。"
 lang: zh-tw
 ---
 
 ## 前言：升級到 18，計畫沒變、速度變了，先別急著歸功
 
-PostgreSQL 18（2025-09-25 發布）有兩個不寫在 SQL 裡、卻直接改變讀取路徑的機制：**非同步 I/O 子系統（AIO）**與 **B-tree skip scan**。前者改變「backend 怎麼等磁碟」，後者改變「複合索引缺前導欄條件時還能不能用」。兩者共同的陷阱是：它們預設就開著（或由 planner 自動選），所以升級後變快或變慢，你在 `EXPLAIN` 裡不一定看得出原因——除非你知道要看哪一行、查哪個 view。
+PostgreSQL 18（2025-09-25 發布）有兩個不寫在 SQL 裡、卻直接改變讀取路徑的機制：**非同步 I/O 子系統**（AIO）與 **B-tree skip scan**。前者改變「backend 怎麼等磁碟」，後者改變「複合索引缺前導欄條件時還能不能用」。兩者共同的陷阱是：它們預設就開著（或由 planner 自動選），所以升級後變快或變慢，你在 `EXPLAIN` 裡不一定看得出原因——除非你知道要看哪一行、查哪個 view。
 
 這篇把兩個機制拆到參數與執行層級：AIO 的三種 `io_method` 差在哪、`effective_io_concurrency` 預設從 1 變 16 的意義、哪些操作吃得到 AIO、哪些吃不到；skip scan 在 nbtree 裡實際做了什麼改寫、什麼基數下 planner 才會選、`Index Searches` 怎麼讀。效能排查的整體方法見 [PostgreSQL 效能調校實戰](/postgresql-performance-troubleshooting-playbook/)，索引基礎見 [資料庫索引深入](/dbindex-1/) 與 [Join 與索引改善](/join-index-improve/)，成本參數的背景見 [postgresql 執行計畫重要因子 (成本因子調教)](/postgresql-cost-factor-tuning/)；更多同主題文章在 [PostgreSQL Internals and Performance](/topics/postgresql-internals-performance/)。
 
