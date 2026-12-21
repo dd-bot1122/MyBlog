@@ -1,11 +1,12 @@
 ---
 title: Postgresql AutoVacuum 介紹
 date: 2022-01-21 08:12:43
+updated: 2026-12-21 08:49:00
 tags: [PostgreSQL,Vacuum,AutoVacuum]
 categories: [PostgreSQL,Vacuum]
 photos: 
     - "https://i.imgur.com/U1iC4ez.png"
-keywords: PostgreSQL,Vacuum,AutoVacuum,dead-tuple,MVCC,maintenance
+keywords: PostgreSQL,Vacuum,AutoVacuum,autovacuum_vacuum_max_threshold,dead-tuple,MVCC,maintenance
 description: "深入介紹 PostgreSQL AutoVacuum 機制，解析 dead tuple 回收、MVCC 與 autovacuum worker 運作原理，了解為什麼 AutoVacuum 是 PostgreSQL 最重要的背景維護機制"
 lang: zh-tw
 ---
@@ -276,6 +277,29 @@ WHERE id <= 999
 假如你的場景是常常大量 Insert PG 版本我會建議更新到 PG 13 以上，這樣才會比較規律更新統計資訊
 
 > https://postgrespro.com/list/id/CAODZiv5M+g7DmtVYi2VqXWh44FNgnBNMkwEFbC_WCLLDKn+=7g@mail.gmail.com#head
+
+
+## 實務補充：PG18 的 autovacuum_vacuum_max_threshold（2026-12-21）
+
+前面提到的觸發公式是 `autovacuum_vacuum_threshold + autovacuum_vacuum_scale_factor * reltuples`，官方預設值分別是 50 與 0.2（本文範例環境查到的 0.1 是當時設定值，不是預設）。這個公式對大表很不友善：一張 5 億列的表，要累積到 1 億個 dead tuple 才會第一次觸發 autovacuum，在那之前膨脹已經很可觀。
+
+PostgreSQL 18 新增 `autovacuum_vacuum_max_threshold`，給公式加了一個上限，預設 100,000,000：
+
+```text
+vacuum threshold = min(autovacuum_vacuum_max_threshold,
+                       autovacuum_vacuum_threshold
+                       + autovacuum_vacuum_scale_factor * reltuples)
+```
+
+也就是說，PG18 起不管表多大，dead tuple 累積到 1 億就會觸發；設成 `-1` 則取消上限、回到舊行為。這個參數可以全域設定，也可以比照其他 autovacuum 參數，用 storage parameter 對單一 table 覆寫：
+
+```sql
+ALTER TABLE big_table SET (autovacuum_vacuum_max_threshold = 10000000);
+```
+
+要提醒的是，預設的 1 億上限對多數系統仍然偏高，它只是擋住最極端的情況；真正的大表通常還是要依更新速率把單表門檻調低，而不是等預設值。反過來說，如果你的表遠小於 5 億列，這個新參數不會改變任何行為，觸發時機仍由原本的公式決定。官方說明見 [PostgreSQL 18 Vacuuming 設定](https://www.postgresql.org/docs/18/runtime-config-vacuum.html)。
+
+另外，dead tuple 的產生速率也跟更新方式有關：如果更新多半走 [HOT update](/postgresql-hotupdate-vacuum/)，索引膨脹會少很多，autovacuum 的壓力也跟著降低，兩邊要一起看。
 
 ## 小結
 
