@@ -3,11 +3,11 @@ photos:
     - "/images/og/postgresql-19-repack-concurrently.png"
 title: "PostgreSQL 19 REPACK: VACUUM FULL Without the Downtime — and What It Costs"
 date: 2026-12-19 15:00:00
-updated: 2026-12-19 21:00:00
+updated: 2026-12-21 19:00:00
 tags: [PostgreSQL, REPACK, Vacuum, PostgreSQL-19]
 categories: [PostgreSQL, Vacuum]
 keywords: PostgreSQL 19,REPACK,REPACK CONCURRENTLY,VACUUM FULL,table bloat,pg_repack,online table rewrite
-description: "PostgreSQL 19 adds REPACK. REPACK (CONCURRENTLY) rewrites a bloated table and returns space to the OS while reads and writes continue, taking only a brief ACCESS EXCLUSIVE lock at the final swap. Here is how it compares to VACUUM FULL, CLUSTER, and pg_repack, plus its limits and an upgrade checklist."
+description: "PostgreSQL 19 REPACK (CONCURRENTLY) rewrites a bloated table while reads/writes continue, brief ACCESS EXCLUSIVE lock at swap. Limits vs pg_repack."
 lang: en
 hreflang:
     zh-TW: /postgresql-19-repack-concurrently/
