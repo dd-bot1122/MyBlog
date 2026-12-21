@@ -3,10 +3,10 @@ photos:
     - "/images/og/postgresql-hotupdate-vacuum.png"
 title: postgresql HOT (heap only tuple) update 深入淺出
 date: 2021-10-03 20:30:11
-updated: 2026-12-18 18:00:00
+updated: 2026-12-21 08:49:00
 tags: [PostgreSQL,HOT-update,Vacuum,MVCC]
 categories: [PostgreSQL,Vacuum]
-keywords: PostgreSQL,HOT-update,heap-only-tuple,VACUUM,dead-tuple,MVCC,performance
+keywords: PostgreSQL,HOT-update,heap-only-tuple,fillfactor,n_tup_hot_upd,VACUUM,dead-tuple,MVCC,performance
 description: "深入解析 PostgreSQL HOT (Heap Only Tuple) update 機制，了解更新資料時如何在 Heap Table 建立新版本、舊版本如何透過 VACUUM 回收，以及 HOT update 如何減少索引維護開銷提升效能"
 lang: zh-tw
 ---
@@ -423,6 +423,35 @@ postgres=# SELECT * FROM heap_page_items(get_raw_page('tt2', 0));
  10 |   7792 |        1 |     36 |    543 |      0 |        0 | (0,10) |           3 |      11008 |     24 |        |       | \x0a0000002700000049000000
 (10 rows)
 ```
+
+
+## 實務補充：fillfactor 與 HOT 比例觀測（2026-12-21）
+
+前面兩個條件裡，「新版本要放得進同一個 page」最常被忽略。`fillfactor` 是 table 的 storage parameter，預設 100，也就是 INSERT 時把 page 填滿；把它調低（例如更新頻繁的表先評估 80–90，不要照抄數字），等於在每個 page 預留空間，讓後續 UPDATE 的新版本更有機會留在同一個 page、走 HOT。代價是同樣的資料列數需要更多 page，seq scan 與 cache 成本都會上升，所以只適合真的常更新、且更新欄位多半不在索引上的表。
+
+要注意，改 `fillfactor` 只影響之後新寫入的 page，既有已經填滿的 page 不會自動騰出空間；要讓既有資料也套用新值，需要重寫整張表（例如 `VACUUM FULL`，或 PG19 的 `REPACK`），這類操作要另外評估鎖與磁碟空間，不要在尖峰直接跑。
+
+```sql
+ALTER TABLE your_table SET (fillfactor = 85);
+```
+
+調之前先量測，不要憑感覺。`pg_stat_user_tables` 有三個累計 counter：`n_tup_upd`（總更新）、`n_tup_hot_upd`（走 HOT、不用新增索引項目的更新），PG16 起還有 `n_tup_newpage_upd`（新版本被迫搬到另一個 page 的更新，這類一定不是 HOT）。以下查詢含該欄位，需 PG16 以上，舊版請拿掉該欄：
+
+```sql
+SELECT relname,
+       n_tup_upd,
+       n_tup_hot_upd,
+       n_tup_newpage_upd,
+       round(100.0 * n_tup_hot_upd / NULLIF(n_tup_upd, 0), 1) AS hot_pct
+FROM pg_stat_user_tables
+WHERE n_tup_upd > 0
+ORDER BY n_tup_upd DESC
+LIMIT 20;
+```
+
+判讀方式：如果 `hot_pct` 低、且 `n_tup_newpage_upd` 佔比高，問題多半是 page 沒空間，調低 `fillfactor` 才有幫助；如果 `n_tup_newpage_upd` 不高但 HOT 還是低，通常是更新動到了索引欄位，那要回頭看索引設計，調 `fillfactor` 沒有用。這些 counter 是自上次統計重置以來的累計值，比較調整前後效果時，要在相同負載下取兩個時間點的差值，不要只看單一快照。
+
+HOT 也不是完全不用 vacuum：page pruning 能在一般操作（包含 SELECT）中清掉中間版本，但鏈頭的 root tuple 與索引項目仍需要 vacuum 處理，觸發時機見 [Postgresql AutoVacuum 介紹](/postgresql-autovacuum/)。官方說明見 [Heap-Only Tuples (HOT)](https://www.postgresql.org/docs/19/storage-hot.html)。
 
 ## 小結
 
