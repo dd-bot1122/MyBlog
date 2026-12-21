@@ -1,7 +1,7 @@
 ---
 title: Postgresql AutoVacuum 介紹
 date: 2022-01-21 08:12:43
-updated: 2026-12-21 08:49:00
+updated: 2026-12-22 00:49:00
 tags: [PostgreSQL,Vacuum,AutoVacuum]
 categories: [PostgreSQL,Vacuum]
 photos: 
@@ -318,3 +318,5 @@ ALTER TABLE big_table SET (autovacuum_vacuum_max_threshold = 10000000);
 > A common strategy for read-mostly databases is to run VACUUM and ANALYZE once a day during a low-usage time of day. (This will not be sufficient if there is heavy update activity.)
 
 參考 : https://www.postgresql.org/docs/14/sql-analyze.html
+
+延伸閱讀：[PostgreSQL 19 REPACK：不用停機回收表膨脹，代價是什麼？](/postgresql-19-repack-concurrently/) — autovacuum 是預防膨脹累積，REPACK 則是膨脹已成形後的回收手段，兩者定位不同、要一起看。
