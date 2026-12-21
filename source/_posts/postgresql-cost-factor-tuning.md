@@ -3,7 +3,8 @@ title: postgresql 執行計畫重要因子 (成本因子調教)
 date: 2021-10-17 20:30:11
 tags: [Database,Tuning,PostgreSQL,cost]
 categories: [Tuning,PostgreSQL]
-keywords: DataBase,Tuning,postgresql,cost
+keywords: DataBase,Tuning,postgresql,cost,random_page_cost,seq_page_cost,effective_cache_size,SSD
+updated: 2026-12-21
 photos: 
     - "https://i.imgur.com/ZAs54l8.png"
 description: "深入解析 PostgreSQL 成本因子調教，了解 query optimizer 如何透過 seq_page_cost、random_page_cost 等參數選擇最佳執行計畫，搭配 Linux systemtap 實測分析效能差異"
@@ -699,3 +700,19 @@ set random_page_cost = 1.5;
 ```
 
 > 建議如果有能力還是自己 tuning，因為這樣會更準確
+
+## 實務補充：SSD/NVMe 與 effective_cache_size（2026-12-21）
+
+上面用 systemtap 校準出的是「這台機器」的因子；多數人不需要走到那一步，但有兩個參數在 SSD 時代幾乎一定要檢查，否則 planner 會系統性低估 index scan。
+
+官方預設值（PostgreSQL 文件 Query Planning 一節）：`seq_page_cost = 1.0` 是整個成本尺度的單位，`random_page_cost = 4.0`，`effective_cache_size = 4GB`。`random_page_cost` 的 4.0 是機械硬碟時代的假設：隨機讀取一頁約等於連續讀四頁。在 SSD/NVMe 上 seek 成本幾乎消失，隨機與連續讀取的差距小得多，社群常見的起手值是把 `random_page_cost` 降到 1.1–1.5（上節小結引用的 1.5 即屬此類），讓 planner 更願意選 index scan。這是經驗起手值、不是官方建議值，套用後要用自己工作負載的 `EXPLAIN (ANALYZE, BUFFERS)` 驗證計畫是否真的變好，而不是只看 cost 數字變小。
+
+第二個是 `effective_cache_size`。它不配置任何記憶體、也不保留 kernel cache，純粹是 planner 的估算假設：「單一查詢大概能用到多大的磁碟快取」。值越大，planner 越相信 index 需要的頁面多半已在快取、越傾向 index scan；預設 4GB 在記憶體幾十 GB 的機器上明顯偏低。常見估法是作業系統可用記憶體扣掉 `shared_buffers` 與其他程序後，取約一半到四分之三作為起手值，再以實際計畫驗證。
+
+三個提醒：
+
+- 成本因子只有相對比例有意義。只改 `random_page_cost` 不改其他，是在調整 index scan 相對於 seq scan 的偏好，不是讓查詢本身變快。
+- 混合儲存（熱資料 NVMe、冷資料 HDD）可用 tablespace 層級覆寫：`ALTER TABLESPACE ... SET (random_page_cost = ...)`，不必全域用同一個值妥協。
+- 改完先在 session 層級 `SET` 驗證代表性查詢，確認計畫與實際時間都改善，再寫進設定檔或 `ALTER DATABASE/ROLE`，避免一次全域變更影響所有查詢。
+
+延伸閱讀：成本因子是 [PostgreSQL 效能調校實戰](/postgresql-performance-troubleshooting-playbook/) 排查流程的一環；I/O 本身在新版的變化見 [PostgreSQL 18 深度解析：非同步 I/O（AIO）與 B-tree Skip Scan 如何改變讀取路徑](/postgresql-18-async-io-skip-scan-deep-dive/)。
