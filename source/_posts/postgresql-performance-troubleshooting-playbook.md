@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-performance-troubleshooting-playbook.png"
 title: PostgreSQL 效能調校實戰：從高 CPU、高記憶體到慢查詢的排查
 date: 2026-07-31 21:30:00
-updated: 2026-12-20 12:49:00
+updated: 2026-12-22 00:49:00
 tags: [PostgreSQL, Performance-Tuning, Troubleshooting, pg_stat_statements, EXPLAIN]
 categories: [PostgreSQL, Performance-Tuning]
 keywords: PostgreSQL,效能調校,performance-tuning,高CPU,高記憶體,慢查詢,pg_stat_statements,EXPLAIN,ANALYZE,wait-event,pg_stat_activity,work_mem,autovacuum,lock,blocking,cache-hit-ratio,PgBouncer,troubleshooting
@@ -21,6 +21,8 @@ lang: zh-tw
 * [PostgreSQL WAL 介紹](/postgresql-wal-introduce/)
 * [深入 PostgreSQL 變長度資料儲存：Varlena 與 TOAST 機制完整解析](/postgresql-varlena-toast-deep-dive/)
 * [postgresql Page 深入淺出](/postgresql-page-deepknow/)
+* [PostgreSQL 18 深度解析：非同步 I/O（AIO）與 B-tree Skip Scan 如何改變讀取路徑](/postgresql-18-async-io-skip-scan-deep-dive/) — 升級到 18 後計畫沒變、I/O 路徑變了，排查讀取瓶頸時先分清 AIO 與 skip scan 各自的邊界
+* [PostgreSQL 19 REPACK：不用停機回收表膨脹，代價是什麼？](/postgresql-19-repack-concurrently/) — autovacuum 追不上、膨脹已成形時，回收手段從 VACUUM FULL 換到 REPACK CONCURRENTLY 的取捨
 
 ## 前置作業：先把觀測能力打開
 
