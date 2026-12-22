@@ -24,17 +24,33 @@ on_success:
       git config --global credential.helper store
       git config --global user.email "${GIT_USER_EMAIL}"
       git config --global user.name "${GIT_USER_NAME}"
-      git clone --branch="${TARGET_BRANCH}" "${STATIC_SITE_REPO}" /tmp/static-site
-      cd /tmp/static-site
-      shopt -s extglob
-      rm -rf !(.git)
-      shopt -u extglob
-      rsync -a "${APPVEYOR_BUILD_FOLDER}/public/" "/tmp/static-site/"
+      # Two merges a minute apart race here: the older build can push last
+      # (or have its push rejected) and the newer content never lands
+      # (2026-12-22: pgrx English post merged but stayed 404). Skip stale
+      # builds; the newest build deploys everything.
+      LATEST_MASTER=$(git ls-remote https://github.com/isdaniel/MyBlog.git master | cut -f1)
+      if [ -n "$APPVEYOR_REPO_COMMIT" ] && [ -n "$LATEST_MASTER" ] && [ "$APPVEYOR_REPO_COMMIT" != "$LATEST_MASTER" ]; then echo "Stale build $APPVEYOR_REPO_COMMIT, master is $LATEST_MASTER: skip deploy"; exit 0; fi
       git config --global core.ignorecase false
-      git config core.ignorecase false
-      git add -A
-      git commit -m "Update Static Site" || echo "Nothing to commit, working tree clean."
-      git push https://${access_token}:x-oauth-basic@github.com/${STATIC_SITE_REPO#https://github.com/} "${TARGET_BRANCH}"
+      attempt=1
+      while [ $attempt -le 3 ]; do
+        cd /tmp
+        rm -rf /tmp/static-site
+        git clone --branch="${TARGET_BRANCH}" "${STATIC_SITE_REPO}" /tmp/static-site
+        cd /tmp/static-site
+        shopt -s extglob
+        rm -rf !(.git)
+        shopt -u extglob
+        rsync -a "${APPVEYOR_BUILD_FOLDER}/public/" "/tmp/static-site/"
+        git config core.ignorecase false
+        git add -A
+        git commit -m "Update Static Site" || echo "Nothing to commit, working tree clean."
+        if git push https://${access_token}:x-oauth-basic@github.com/${STATIC_SITE_REPO#https://github.com/} "${TARGET_BRANCH}"; then exit 0; fi
+        echo "Deploy push rejected (attempt $attempt), retrying with a fresh clone"
+        attempt=$((attempt + 1))
+        sleep 10
+      done
+      echo "Deploy push failed after 3 attempts"
+      exit 1
 notifications:
 - provider: Email
   to:
