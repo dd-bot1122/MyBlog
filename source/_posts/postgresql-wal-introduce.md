@@ -1,7 +1,7 @@
 ---
 title: postgresql WAL (Write-Ahead Logging) 機制
 date: 2021-10-07 20:30:11
-updated: 2026-12-20 23:49:00
+updated: 2026-12-22 12:49:00
 tags: [Database,Tuning,PostgreSQL,WAL]
 categories: [Tuning,PostgreSQL]
 keywords: DataBase,Tuning,postgresql,WAL
@@ -229,3 +229,5 @@ PostgreSQL WAL 用一句話來解釋是 先寫 Tx Log 歷程，後寫 Dirty Bloc
 透過 `pg_waldump` 可以讓我們更好學習 WAL 檔案中的內容
 
 - 相關文章: [寫一個 SQLite WAL Parser](/sqlite-wal-parser-verification-notes/) — 同樣是 WAL，SQLite 用 frame、salt 與 checksum 界定 commit 邊界，與 PostgreSQL 的 LSN/segment 模型對照看，兩種設計取捨更清楚。
+
+- 相關文章: [PostgreSQL Replication Slot 深度解析：為什麼 pg_wal 塞爆磁碟、VACUUM 也跟著停下來](/postgresql-replication-slot-wal-retention-deep-dive/) — WAL segment 何時能回收，取決於 replication slot 的 restart_lsn；slot 閒置不消費時，WAL 會被保留到塞爆磁碟。
