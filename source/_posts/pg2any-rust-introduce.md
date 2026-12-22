@@ -3,11 +3,11 @@ photos:
     - "/images/og/pg2any-rust-introduce.png"
 title: "pg2any: A Rust CDC Library for Streaming PostgreSQL Changes to Any Database"
 date: 2025-09-09 21:10:43
-updated: 2026-12-18 18:00:00
+updated: 2026-12-22 18:49:00
 tags: [Rust, PostgreSQL, logical-replication, CDC]
 categories: [Rust, PostgreSQL, logical-replication]
-keywords: Rust,PostgreSQL,logical-replication,CDC,Change-Data-Capture,MySQL,SQL-Server,SQLite,real-time-sync,pg2any
-description: "pg2any is a Rust CDC library that streams PostgreSQL changes via logical replication to MySQL, SQL Server, or SQLite with crash-safe persistence"
+keywords: Rust,PostgreSQL,logical-replication,CDC,Change-Data-Capture,MySQL,SQL-Server,SQLite,Kafka,real-time-sync,pg2any
+description: "pg2any is a Rust CDC library that streams PostgreSQL changes via logical replication to MySQL, SQL Server, SQLite, or Kafka with crash-safe persistence"
 lang: en
 ---
 
@@ -20,8 +20,9 @@ Supported destinations:
 - **MySQL** (via SQLx)
 - **SQL Server** (via Tiberius)
 - **SQLite** (via SQLx)
+- **Kafka** (via rdkafka)
 
-Each destination is behind a Cargo feature flag (`mysql`, `sqlserver`, `sqlite`), so you compile only the drivers you need.
+Each destination is behind a Cargo feature flag (`mysql`, `sqlserver`, `sqlite`, `kafka`), so you compile only the drivers you need.
 
 A ready-to-run example application lives at [pg2any-example](https://github.com/isdaniel/rust_playground/tree/main/pg2any-example), and the underlying PostgreSQL streaming replication protocol is handled by the companion crate [pg_walstream](https://github.com/isdaniel/pg-walstream).
 
@@ -95,7 +96,7 @@ One of pg2any's most impactful optimizations. Instead of executing individual DM
 - Multiple `UPDATE`s → `CASE`-`WHEN` batch updates.
 - Multiple `DELETE`s → combined `WHERE` clauses with `OR`.
 
-This is applied across all three destination types, with dialect-aware identifier quoting (backticks for MySQL, brackets for SQL Server, double quotes for SQLite) and respects `max_allowed_packet` limits (MySQL) with an 80% safety margin.
+This is applied across the SQL destination types, with dialect-aware identifier quoting (backticks for MySQL, brackets for SQL Server, double quotes for SQLite) and respects `max_allowed_packet` limits (MySQL) with an 80% safety margin.
 
 ### Compressed Storage
 
@@ -124,7 +125,7 @@ Metrics use `AtomicU64` counters (lock-free) to minimize overhead on the hot pat
 ### Prerequisites
 
 - PostgreSQL 10+ with `wal_level = logical`
-- A destination database (MySQL 8.0+, SQL Server, or SQLite)
+- A destination (MySQL 8.0+, SQL Server, SQLite, or a Kafka broker)
 
 ### PostgreSQL Setup
 
@@ -146,7 +147,7 @@ Add `pg2any_lib` to your `Cargo.toml` with the destination features you need:
 
 ```toml
 [dependencies]
-pg2any_lib = { version = "0.9", features = ["mysql", "metrics"] }
+pg2any_lib = { version = "0.11", features = ["mysql", "metrics"] }
 tokio = { version = "1", features = ["full"] }
 ```
 
@@ -155,7 +156,7 @@ tokio = { version = "1", features = ["full"] }
 | Variable | Description | Default |
 |---|---|---|
 | `CDC_SOURCE_CONNECTION_STRING` | PostgreSQL URI with `?replication=database` | Required |
-| `CDC_DEST_TYPE` | `MySQL`, `SqlServer`, or `SQLite` | Required |
+| `CDC_DEST_TYPE` | `MySQL`, `SqlServer`, `SQLite`, or `Kafka` | Required |
 | `CDC_DEST_URI` | Destination connection string | Required |
 | `CDC_REPLICATION_SLOT` | Replication slot name | Required |
 | `CDC_PUBLICATION` | Publication name | Required |
@@ -199,7 +200,7 @@ docker-compose logs -f cdc_app
 
 pg2any has 104+ tests across 16 test files, covering:
 
-- Integration tests for all three destination types
+- Integration tests for the destination types
 - Streaming transaction correctness
 - Compression and large file handling
 - WHERE clause generation for UPDATE/DELETE with various replica identity configurations
