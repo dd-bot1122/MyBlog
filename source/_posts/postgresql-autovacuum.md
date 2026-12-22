@@ -1,7 +1,7 @@
 ---
 title: Postgresql AutoVacuum 介紹
 date: 2022-01-21 08:12:43
-updated: 2026-12-22 00:49:00
+updated: 2026-12-22 12:49:00
 tags: [PostgreSQL,Vacuum,AutoVacuum]
 categories: [PostgreSQL,Vacuum]
 photos: 
@@ -320,3 +320,5 @@ ALTER TABLE big_table SET (autovacuum_vacuum_max_threshold = 10000000);
 參考 : https://www.postgresql.org/docs/14/sql-analyze.html
 
 延伸閱讀：[PostgreSQL 19 REPACK：不用停機回收表膨脹，代價是什麼？](/postgresql-19-repack-concurrently/) — autovacuum 是預防膨脹累積，REPACK 則是膨脹已成形後的回收手段，兩者定位不同、要一起看。
+
+延伸閱讀：[PostgreSQL Replication Slot 深度解析：為什麼 pg_wal 塞爆磁碟、VACUUM 也跟著停下來](/postgresql-replication-slot-wal-retention-deep-dive/) — autovacuum 跑了卻清不掉 dead tuple，常見原因是 replication slot 的 xmin 擋住回收，兩篇要一起看。
