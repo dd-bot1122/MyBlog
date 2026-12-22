@@ -37,9 +37,9 @@ on_success:
         rm -rf /tmp/static-site
         git clone --branch="${TARGET_BRANCH}" "${STATIC_SITE_REPO}" /tmp/static-site
         cd /tmp/static-site
-        shopt -s extglob
-        rm -rf !(.git)
-        shopt -u extglob
+        # extglob cannot be used here: bash parses the whole block before
+        # shopt runs, so !(...) is a syntax error (build 1.0.775).
+        find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
         rsync -a "${APPVEYOR_BUILD_FOLDER}/public/" "/tmp/static-site/"
         git config core.ignorecase false
         git add -A
