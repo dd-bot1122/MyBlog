@@ -3,12 +3,15 @@ photos:
     - "/images/og/postgresql-18-async-io-skip-scan-deep-dive.png"
 title: PostgreSQL 18 深度解析：非同步 I/O（AIO）與 B-tree Skip Scan 如何改變讀取路徑
 date: 2026-12-21 09:16:00
-updated: 2026-12-21 17:49:00
+updated: 2026-12-22 17:30:00
 tags: [PostgreSQL, Performance-Tuning, B-tree, EXPLAIN]
 categories: [PostgreSQL, Performance-Tuning]
 keywords: PostgreSQL 18,async IO,AIO,io_method,io_workers,io_uring,effective_io_concurrency,pg_aios,skip scan,B-tree,Index Searches,multicolumn index
 description: "PostgreSQL 18 AIO 與 B-tree skip scan 深度解析：io_method 三模式、effective_io_concurrency 預設 16、pg_aios 觀測，及缺前導欄時 skip scan 的成本與邊界，附可重現 SQL。"
 lang: zh-tw
+hreflang:
+    zh-TW: /postgresql-18-async-io-skip-scan-deep-dive/
+    en: /postgresql-18-async-io-skip-scan-deep-dive-en/
 ---
 
 ## 前言：升級到 18，計畫沒變、速度變了，先別急著歸功
