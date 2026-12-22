@@ -3,12 +3,15 @@ photos:
     - "/images/og/pgrx-calling-convention-deep-dive.png"
 title: 深入 pgrx 呼叫慣例：一個 Rust 值如何進出 PostgreSQL
 date: 2026-07-03 21:15:30
-updated: 2026-12-18 18:00:00
+updated: 2026-12-22 17:30:00
 tags: [Rust, PostgreSQL, pgrx, Datum, FFI, SystemDesign]
 categories: [Rust, PostgreSQL, pgrx]
 keywords: pgrx,Rust,PostgreSQL,Datum,FromDatum,IntoDatum,ArgAbi,RetAbi,BoxRet,calling-convention,呼叫慣例,SRF,Set-Returning-Function,varlena,TOAST,palloc,MemoryContext,pg_extern
 description: "用一個最簡單的 #[pg_extern] 函式當主角，追到 pgrx 最底層的 ABI trait，把 Rust 型別與 PostgreSQL Datum 之間的完整轉換機制講清楚。"
 lang: zh-tw
+hreflang:
+    zh-TW: /pgrx-calling-convention-deep-dive/
+    en: /pgrx-calling-convention-deep-dive-en/
 ---
 
 ## 前言
@@ -452,3 +455,5 @@ pgrx 看似魔法，拆開後其實只是四個 trait 分工合作：**內圈的
 - [深入 pgrx 機制：用 Rust 撰寫 PostgreSQL Extension 的底層原理與實戰](/pgrx-postgresql-extension-mechanism-deep-dive/)
 - [PostgreSQL Varlena 與 TOAST 機制深度解析](/postgresql-varlena-toast-deep-dive/)
 - [PostgreSQL: Version 1 Calling Conventions](https://www.postgresql.org/docs/current/xfunc-c.html#XFUNC-C-V1-CALLING)
+
+English version: [Inside the pgrx Calling Convention: How a Rust Value Enters and Leaves PostgreSQL](/pgrx-calling-convention-deep-dive-en/)
