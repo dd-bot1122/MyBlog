@@ -25,6 +25,7 @@
 
 ## Key Articles
 
+- [PostgreSQL Replication Slot 深度解析：為什麼 pg_wal 塞爆磁碟、VACUUM 也跟著停下來](https://isdaniel.github.io/postgresql-replication-slot-wal-retention-deep-dive/)
 - [PostgreSQL 18 深度解析：非同步 I/O（AIO）與 B-tree Skip Scan 如何改變讀取路徑](https://isdaniel.github.io/postgresql-18-async-io-skip-scan-deep-dive/)
 - [PostgreSQL 19 REPACK (CONCURRENTLY): reclaiming table bloat without downtime, and what it costs (English)](https://isdaniel.github.io/postgresql-19-repack-concurrently-en/)
 - [PostgreSQL 19 REPACK：不用停機回收表膨脹，代價是什麼？](https://isdaniel.github.io/postgresql-19-repack-concurrently/)
