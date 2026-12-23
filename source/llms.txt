@@ -26,6 +26,7 @@
 ## Key Articles
 
 - [PostgreSQL XID Wraparound 深度解析：為什麼 VACUUM 要 freeze、age(datfrozenxid) 該怎麼看](https://isdaniel.github.io/postgresql-xid-wraparound-freeze-deep-dive/)
+- [PostgreSQL XID Wraparound Deep Dive: Why VACUUM Must Freeze (English)](https://isdaniel.github.io/postgresql-xid-wraparound-freeze-deep-dive-en/)
 - [PostgreSQL Replication Slot 深度解析：為什麼 pg_wal 塞爆磁碟、VACUUM 也跟著停下來](https://isdaniel.github.io/postgresql-replication-slot-wal-retention-deep-dive/)
 - [PostgreSQL Replication Slots Deep Dive: Why pg_wal Fills the Disk and VACUUM Stalls With It (English)](https://isdaniel.github.io/postgresql-replication-slot-wal-retention-deep-dive-en/)
 - [PostgreSQL 18 深度解析：非同步 I/O（AIO）與 B-tree Skip Scan 如何改變讀取路徑](https://isdaniel.github.io/postgresql-18-async-io-skip-scan-deep-dive/)
@@ -33,6 +34,7 @@
 - [PostgreSQL 19 REPACK (CONCURRENTLY): reclaiming table bloat without downtime, and what it costs (English)](https://isdaniel.github.io/postgresql-19-repack-concurrently-en/)
 - [PostgreSQL 19 REPACK：不用停機回收表膨脹，代價是什麼？](https://isdaniel.github.io/postgresql-19-repack-concurrently/)
 - [pgvector × TOAST：向量被 TOAST 推走的成本、halfvec 與 HNSW](https://isdaniel.github.io/pgvector-toast-halfvec-hnsw/)
+- [Why Is pgvector Slow? Beyond HNSW: TOAST, halfvec, and STORAGE PLAIN (English)](https://isdaniel.github.io/pgvector-toast-halfvec-hnsw-en/)
 - [PostgreSQL Varlena 與 TOAST 深挖](https://isdaniel.github.io/postgresql-varlena-toast-deep-dive/)
 - [PostgreSQL 效能排查實戰](https://isdaniel.github.io/postgresql-performance-troubleshooting-playbook/)
 - [Inside the pgrx Calling Convention: How a Rust Value Enters and Leaves PostgreSQL (English)](https://isdaniel.github.io/pgrx-calling-convention-deep-dive-en/)
