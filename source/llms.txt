@@ -26,7 +26,6 @@
 ## Key Articles
 
 - [PostgreSQL XID Wraparound 深度解析：為什麼 VACUUM 要 freeze、age(datfrozenxid) 該怎麼看](https://isdaniel.github.io/postgresql-xid-wraparound-freeze-deep-dive/)
-- [PostgreSQL XID Wraparound Deep Dive: Why VACUUM Must Freeze (English)](https://isdaniel.github.io/postgresql-xid-wraparound-freeze-deep-dive-en/)
 - [PostgreSQL Replication Slot 深度解析：為什麼 pg_wal 塞爆磁碟、VACUUM 也跟著停下來](https://isdaniel.github.io/postgresql-replication-slot-wal-retention-deep-dive/)
 - [PostgreSQL Replication Slots Deep Dive: Why pg_wal Fills the Disk and VACUUM Stalls With It (English)](https://isdaniel.github.io/postgresql-replication-slot-wal-retention-deep-dive-en/)
 - [PostgreSQL 18 深度解析：非同步 I/O（AIO）與 B-tree Skip Scan 如何改變讀取路徑](https://isdaniel.github.io/postgresql-18-async-io-skip-scan-deep-dive/)
@@ -40,6 +39,7 @@
 - [pgrx 呼叫慣例深挖](https://isdaniel.github.io/pgrx-calling-convention-deep-dive/)
 - [pg-walstream: PostgreSQL WAL streaming in Rust](https://isdaniel.github.io/pg-walstream-rust-postgresql-wal-streaming/)
 - [pgtuner_mcp: AI-powered PostgreSQL performance tuning](https://isdaniel.github.io/pgtuner-mcp-ai-powered-postgresql-performance/)
+- [PostgreSQL XID Wraparound Deep Dive: Why VACUUM Must Freeze (English)](https://isdaniel.github.io/postgresql-xid-wraparound-freeze-deep-dive-en/)
 
 ## Key Topics
 
