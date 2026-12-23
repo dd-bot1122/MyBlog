@@ -3,11 +3,15 @@ photos:
     - "/images/og/postgresql-replication-slot-wal-retention-deep-dive.png"
 title: PostgreSQL Replication Slot 深度解析：為什麼 pg_wal 塞爆磁碟、VACUUM 也跟著停下來
 date: 2026-12-22 09:16:00
+updated: 2026-12-23 14:00:00
 tags: [PostgreSQL, WAL, Replication, CDC, Vacuum]
 categories: [PostgreSQL, WAL]
 keywords: PostgreSQL,replication slot,pg_replication_slots,restart_lsn,confirmed_flush_lsn,max_slot_wal_keep_size,idle_replication_slot_timeout,wal_status,catalog_xmin,WAL retention,logical decoding,CDC
 description: "pg_wal 一直長、max_wal_size 形同虛設，多半是沒人消費的 replication slot 釘住 restart_lsn。本文拆三個保留機制、wal_status 四狀態與兩個保險絲的取捨，附可重現 SQL。"
 lang: zh-tw
+hreflang:
+    zh-TW: /postgresql-replication-slot-wal-retention-deep-dive/
+    en: /postgresql-replication-slot-wal-retention-deep-dive-en/
 ---
 
 ## 前言：磁碟警報響的時候，兇手通常不在表裡
