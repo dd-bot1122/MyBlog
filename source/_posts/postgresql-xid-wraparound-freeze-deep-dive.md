@@ -3,11 +3,15 @@ photos:
     - "/images/og/postgresql-xid-wraparound-freeze-deep-dive.png"
 title: PostgreSQL XID Wraparound 深度解析：為什麼 VACUUM 要 freeze、age(datfrozenxid) 該怎麼看
 date: 2026-12-23 09:16:00
+updated: 2026-12-23 14:10:00
 tags: [PostgreSQL, Vacuum, MVCC, XID, Autovacuum]
 categories: [PostgreSQL, Vacuum]
 keywords: PostgreSQL,XID wraparound,transaction ID,freeze,relfrozenxid,datfrozenxid,autovacuum_freeze_max_age,vacuum_freeze_min_age,aggressive vacuum,anti-wraparound,multixact
 description: "XID 只有 32 位元，比較是環形的：不 freeze，20 億個交易後舊資料會「變成未來」而消失。本文拆 freeze 機制、四個年齡門檻與 age() 監控判讀，附可重現 SQL。"
 lang: zh-tw
+hreflang:
+    zh-TW: /postgresql-xid-wraparound-freeze-deep-dive/
+    en: /postgresql-xid-wraparound-freeze-deep-dive-en/
 ---
 
 ## 前言：資料還在，但你看不到了
