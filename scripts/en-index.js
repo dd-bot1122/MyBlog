@@ -43,7 +43,7 @@ hexo.extend.generator.register('en-index', function (locals) {
     {
       title: 'PostgreSQL Monitoring and Performance',
       blurb: 'Per-backend monitoring, tuning and source-level debugging.',
-      match: /pidstat|pgtuner|vscode|backup|monitor|performance|repack|vacuum|bloat|toast|async-io|skip-scan|aio/i
+      match: /pidstat|pgtuner|vscode|backup|monitor|performance|repack|vacuum|bloat|toast|async-io|skip-scan|aio|xid|wraparound|freeze/i
     },
     {
       title: 'Systems and Infrastructure',
