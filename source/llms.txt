@@ -25,7 +25,6 @@
 
 ## Key Articles
 
-- [PostgreSQL XID Wraparound Deep Dive: Why VACUUM Must Freeze (English)](https://isdaniel.github.io/postgresql-xid-wraparound-freeze-deep-dive-en/)
 - [PostgreSQL Replication Slot 深度解析：為什麼 pg_wal 塞爆磁碟、VACUUM 也跟著停下來](https://isdaniel.github.io/postgresql-replication-slot-wal-retention-deep-dive/)
 - [PostgreSQL 18 深度解析：非同步 I/O（AIO）與 B-tree Skip Scan 如何改變讀取路徑](https://isdaniel.github.io/postgresql-18-async-io-skip-scan-deep-dive/)
 - [PostgreSQL 18 Deep Dive: Asynchronous I/O (AIO) and B-tree Skip Scan (English)](https://isdaniel.github.io/postgresql-18-async-io-skip-scan-deep-dive-en/)
