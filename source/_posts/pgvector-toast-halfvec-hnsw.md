@@ -6,7 +6,10 @@ categories: [PostgreSQL, Performance-Tuning]
 keywords: pgvector,PostgreSQL,TOAST,halfvec,HNSW,STORAGE PLAIN,detoast,iterative index scan,vector storage,embedding
 description: "1536 維 vector 佔 6152 bytes，早就超過 TOAST 閾值。本文從儲存大小、detoast、planner 成本估算一路拆到 halfvec 與 STORAGE PLAIN 的取捨，附可重現 SQL 與 recall 驗證方法；效能數字待實測回填，不編造 benchmark。"
 lang: zh-tw
-updated: 2026-12-20 19:49:00
+hreflang:
+    zh-TW: /pgvector-toast-halfvec-hnsw/
+    en: /pgvector-toast-halfvec-hnsw-en/
+updated: 2026-12-23 14:10:00
 photos:
     - "/images/og/pgvector-toast-halfvec-hnsw.png"
 ---
