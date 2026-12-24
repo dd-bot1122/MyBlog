@@ -27,7 +27,7 @@ dead tuple 回收與 autovacuum 觸發條件見 [Postgresql AutoVacuum 介紹](/
 先講結論，後面再證明：
 
 - PostgreSQL 的 index entry 只有 key 與指向 heap 的 TID，**沒有 `xmin`/`xmax`**，所以 index 本身無法回答「這一列對我的 snapshot 可不可見」。Index Only Scan 能跳過 heap，靠的是 VM 用一個 bit 證明「這一整頁對所有交易都可見」。
-- VM 的 all-visible bit **日常運作中只有 VACUUM 會設定，任何寫入該頁的操作都會清除**。所以 covering index 的效益會隨寫入衰減、隨 vacuum 恢復——它本質上是 vacuum 節奏的函數，不是 index 的靜態屬性。
+- VM 的 all-visible bit **在 PostgreSQL 18 以前日常運作中只有 VACUUM 會設定（`COPY ... FREEZE` 是特殊路徑），任何寫入該頁的操作都會清除**；PostgreSQL 19 起，讀取資料的查詢在 on-access pruning 時也能把頁面標記為 all-visible。所以 covering index 的效益會隨寫入衰減、隨 vacuum（PG19 還包括讀取時的 pruning）恢復——它本質上是 vacuum 節奏的函數，不是 index 的靜態屬性。
 - Planner 用 `pg_class.relallvisible / relpages` 估計「有多少比例的 heap fetch 可以省」，這個數字只在 VACUUM/ANALYZE 時更新。VM 實際狀態與 planner 認知脫節時，你會同時遇到執行慢與計畫選錯兩個問題。
 
 ## 一、為什麼 index 回答不了可見性
@@ -62,7 +62,7 @@ VM 是每張 heap table 旁邊的一個 fork 檔案（檔名後綴 `_vm`），in
 
 這是整篇文章最重要的一節，因為它解釋了所有實務症狀。
 
-**設定：只有 VACUUM。** VACUUM 掃過一頁、確認頁上所有 tuple 都已 commit 且比最舊的活躍 snapshot（xmin horizon）還舊、沒有 dead tuple 需要回收時，才能把 all-visible bit 設起來。推論有兩個：
+**設定：PostgreSQL 18 以前只有 VACUUM（`COPY ... FREEZE` 除外）。** VACUUM 掃過一頁、確認頁上所有 tuple 都已 commit 且比最舊的活躍 snapshot（xmin horizon）還舊、沒有 dead tuple 需要回收時，才能把 all-visible bit 設起來。PostgreSQL 19 新增 on-access VM setting：seq scan、tid range scan、sample scan、bitmap heap scan 與 index scan 讀 heap 時，若 pruning 後確認整頁 all-visible，查詢本身就能順手設定 VM bit，減少之後 vacuum 的工作；但這有避免額外 full-page image 的 heuristic，不是每次讀取都保證設定，vacuum 仍是可靠的設定路徑。推論有兩個：
 
 - 有長交易釘住 xmin horizon 時，VACUUM 跑完也設不了 bit——頁上的 tuple 對那個舊 snapshot 還不算「對所有交易可見」。症狀是 autovacuum 一直跑、Heap Fetches 不降，跟 XID 文講的 horizon 釘子是同一個根源。
 - `ANALYZE` 不設定 VM bit。它更新統計資訊，但不會讓 Heap Fetches 變少。Bulk load 後只跑 ANALYZE 就上線，是經典失誤。
@@ -180,3 +180,4 @@ Update-heavy 表同理：調 `autovacuum_vacuum_scale_factor`（per-table）讓 
 - [PostgreSQL 文件：Routine Vacuuming（24.1.4 Updating the Visibility Map）](https://www.postgresql.org/docs/18/routine-vacuuming.html)
 - [PostgreSQL 文件：Vacuuming 設定（autovacuum_vacuum_insert_threshold 等）](https://www.postgresql.org/docs/18/runtime-config-vacuum.html)
 - [PostgreSQL 文件：pg_visibility](https://www.postgresql.org/docs/devel/pgvisibility.html)
+- [PostgreSQL 19 Press Kit（查詢讀取時可標記 all-visible）](https://www.postgresql.org/about/press/presskit19/)
