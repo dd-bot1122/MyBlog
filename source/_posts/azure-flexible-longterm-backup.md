@@ -6,7 +6,21 @@ categories: [Azure,PostgreSQL,Managed-Identity]
 keywords: Azure,PostgreSQL-Flexible-Server,long-term-backup,Managed-Identity,pg_dump,Azure-Blob-Storage
 description: "Step-by-step guide to configure long-term backup (beyond 35 days) on Azure PostgreSQL Flexible Server using Managed Identity, pg_dump, and Azure Blob Storage"
 lang: en
+updated: 2026-12-25 23:49:00
 ---
+## Update (2026-12-25): managed Long-Term Retention is now generally available
+
+When this post was written in 2022, keeping Azure PostgreSQL Flexible Server backups beyond the built-in 35-day point-in-time restore window meant building it yourself, which is what the Managed Identity + `pg_dump` + Blob Storage walkthrough below does.
+
+That is no longer the only option. [Long-Term Retention (LTR) backups reached general availability on 2025-05-21](http://techcommunity.microsoft.com/blog/adforpostgresql/long-term-backups-in-azure-database-for-postgresql-%E2%80%93-flexible-server-now-general/4415743): Azure Backup manages logical (`pg_dump`-based) backups in a Backup vault with retention up to 10 years, for databases up to 1 TiB, on a weekly schedule (7-day RPO). See the [Microsoft Learn overview](https://learn.microsoft.com/en-us/azure/backup/tutorial-postgresql-backup) for configuration.
+
+So which route should you pick today?
+
+- **Default to managed LTR** if you just need compliance retention beyond 35 days and the weekly schedule, 1 TiB limit, and vault-managed storage fit your requirements. No VM to patch, no cron to babysit.
+- **Keep the manual approach below** if you need the dump in your own storage account/container, a custom schedule or lifecycle, copies across subscriptions or regions, or full control over restore-as-files. That control is what the extra moving parts buy you.
+
+The original 2022 steps follow unchanged.
+
 ## Introduction 
 
 This ariticle will guide us how to do long-term backup (more than 35 days) on Azure PostgreSQL Flexible.
