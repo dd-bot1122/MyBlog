@@ -3,7 +3,7 @@ photos:
     - "/images/og/pgtuner-mcp-ai-powered-postgresql-performance.png"
 title: AI-Powered PostgreSQL Performance Tuning with MCP - Introducing pgtuner_mcp
 date: 2025-01-13 10:30:00
-updated: 2026-12-18 18:00:00
+updated: 2026-12-26 04:49:00
 tags: [Python, PostgreSQL, MCP, AI, Performance-Tuning, Database-Optimization]
 categories: [Python, PostgreSQL, AI, Performance]
 keywords: Python,PostgreSQL,MCP,Model-Context-Protocol,AI-tuning,performance-optimization,database-health,index-tuning,pgtuner
@@ -242,6 +242,10 @@ python -m pgtuner_mcp --mode streamable-http --host localhost --port 8080
   }
 }
 ```
+
+### Security Note for HTTP Modes
+
+The HTTP modes (`sse` and `streamable-http`) do **not** include authentication. They are safe for local-only use; for any networked deployment — including the `--host 0.0.0.0` SSE example above and Docker's published `-p 8080:8080` port — you **must** front the server with a reverse proxy that handles authentication and TLS. Do not expose an unauthenticated pgtuner_mcp endpoint directly to a network: anyone who can reach it can query your database through its tools.
 
 ### Environment Variables
 
