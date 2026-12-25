@@ -25,6 +25,7 @@
 
 ## Key Articles
 
+- [PostgreSQL Checkpoint 與 Full Page Writes：為什麼改一列，WAL 卻寫了 8KB？](https://isdaniel.github.io/postgresql-checkpoint-full-page-writes-wal-amplification/)
 - [PostgreSQL Index Only Scan 為什麼還在讀 Heap？Visibility Map 與 Heap Fetches 深度解析](https://isdaniel.github.io/postgresql-visibility-map-index-only-scan-heap-fetches/)
 - [PostgreSQL XID Wraparound 深度解析：為什麼 VACUUM 要 freeze、age(datfrozenxid) 該怎麼看](https://isdaniel.github.io/postgresql-xid-wraparound-freeze-deep-dive/)
 - [PostgreSQL XID Wraparound Deep Dive: Why VACUUM Must Freeze (English)](https://isdaniel.github.io/postgresql-xid-wraparound-freeze-deep-dive-en/)
