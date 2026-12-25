@@ -1,7 +1,7 @@
 ---
 title: Instrument Any App Instantly Using OpenTelemetry_SideCar
 date: 2025-06-01 22:30:11
-updated: 2026-12-21 19:00:00
+updated: 2026-12-25 21:49:00
 tags: [C#,Rust,OpenTelemetry,Sidecar,Observability]
 categories: [Rust,C#,OpenTelemetry]
 keywords: OpenTelemetry,Sidecar,Rust,C#,observability,metrics,traces,Prometheus,Jaeger,non-intrusive-instrumentation
@@ -97,7 +97,7 @@ The project consists of the following components:
 Clone the repository:
 
 ```
-git clone https://github.com/yourusername/OpenTelemetry_SideCar.git
+git clone https://github.com/isdaniel/OpenTelemetry_SideCar.git
 cd OpenTelemetry_SideCar
 ```
 
