@@ -43,6 +43,7 @@
 - [pgrx 呼叫慣例深挖](https://isdaniel.github.io/pgrx-calling-convention-deep-dive/)
 - [pg-walstream: PostgreSQL WAL streaming in Rust](https://isdaniel.github.io/pg-walstream-rust-postgresql-wal-streaming/)
 - [pgtuner_mcp: AI-powered PostgreSQL performance tuning](https://isdaniel.github.io/pgtuner-mcp-ai-powered-postgresql-performance/)
+- [pg_pidstat: Real-Time Per-Backend CPU, Memory, and I/O Monitoring for PostgreSQL](https://isdaniel.github.io/pg-pidstat-real-time-postgresql-backend-monitoring/)
 
 ## Key Topics
 
