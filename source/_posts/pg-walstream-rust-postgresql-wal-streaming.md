@@ -3,7 +3,7 @@ photos:
     - "/images/og/pg-walstream-rust-postgresql-wal-streaming.png"
 title: "pg-walstream: High-Performance PostgreSQL WAL Streaming in Rust"
 date: 2026-04-21 22:00:00
-updated: 2026-12-18 18:00:00
+updated: 2026-12-26 06:49:00
 tags: [Rust, PostgreSQL, logical-replication, WAL, CDC]
 categories: [Rust, PostgreSQL, logical-replication]
 keywords: Rust,PostgreSQL,WAL,logical-replication,CDC,Change-Data-Capture,pg-walstream,real-time,event-driven
@@ -105,7 +105,7 @@ pg-walstream encapsulates all of this complexity into a type-safe Rust API, so y
 ## Key Features
 
 - **Protocol v1–v4 support** including streaming transactions (v2), two-phase commit (v3), and parallel streaming (v4)
-- **Two connection backends**: `libpq` (C FFI, default) and `rustls-tls` (pure Rust, no runtime C deps)
+- **Two connection backends**: `rustls-tls` (pure Rust, default, no libpq or OpenSSL at runtime) and opt-in `libpq` (C FFI)
 - **Zero-copy buffers** via the `bytes` crate — no unnecessary data cloning
 - **Serde-based deserialization** — map WAL events directly to Rust structs
 - **Automatic retry** with exponential backoff for transient failures
@@ -154,8 +154,8 @@ The library has two connection backends selected at compile time:
 
 | Backend | Feature Flag | Dependencies | Description |
 |---------|-------------|--------------|-------------|
-| libpq (default) | `libpq` | `libpq-dev`, `libclang-dev` | FFI wrapper around PostgreSQL's C client library |
-| rustls-tls | `rustls-tls` | `cmake` (build-time only) | Pure-Rust TLS via rustls + aws-lc-rs (hardware-accelerated) |
+| rustls-tls (default) | `rustls-tls` | `cmake` and a C compiler (build-time only, for `aws-lc-rs`) | Pure-Rust TLS via rustls + aws-lc-rs; nothing needed at runtime |
+| libpq (opt-in) | `libpq` | system libpq (`libpq-dev`, `libssl-dev` on Debian/Ubuntu) | FFI wrapper around PostgreSQL's C client library, bound by `pq-sys` |
 
 When both features are enabled, `rustls-tls` takes priority automatically.
 
@@ -164,12 +164,12 @@ When both features are enabled, `rustls-tls` takes priority automatically.
 ### Installation
 
 ```toml
-# Default (libpq backend)
 [dependencies]
-pg_walstream = "0.6.2"
+# Default: pure-Rust rustls-tls backend (no libpq/OpenSSL at runtime)
+pg_walstream = "0.10"
 
-# Pure-Rust backend (no C runtime deps)
-pg_walstream = { version = "0.6.2", default-features = false, features = ["rustls-tls"] }
+# Opt-in C libpq backend instead
+pg_walstream = { version = "0.10", default-features = false, features = ["libpq"] }
 ```
 
 ### PostgreSQL Setup
