@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-replication-slot-wal-retention-deep-dive.png"
 title: PostgreSQL Replication Slot 深度解析：為什麼 pg_wal 塞爆磁碟、VACUUM 也跟著停下來
 date: 2026-12-22 09:16:00
-updated: 2026-12-23 14:00:00
+updated: 2026-12-25 09:16:00
 tags: [PostgreSQL, WAL, Replication, CDC, Vacuum]
 categories: [PostgreSQL, WAL]
 keywords: PostgreSQL,replication slot,pg_replication_slots,restart_lsn,confirmed_flush_lsn,max_slot_wal_keep_size,idle_replication_slot_timeout,wal_status,catalog_xmin,WAL retention,logical decoding,CDC
@@ -173,6 +173,8 @@ ORDER BY pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) DESC NULLS LAST;
 - [ ] 演練 slot 失效後的 resync 流程（重建 slot、重新 snapshot / reclone），並確認 archive 能兜底 standby。
 - [ ] HA 架構確認 failover slot（17+）與 synced slot 的行為，failover 演練包含 CDC 續傳驗證。
 - [ ] 下線任何 CDC / replication consumer 時，把 drop slot 寫進下線流程，而不是靠人記得。
+
+延伸閱讀：[PostgreSQL Checkpoint 與 Full Page Writes：為什麼改一列，WAL 卻寫了 8KB？](/postgresql-checkpoint-full-page-writes-wal-amplification/) — slot 決定 WAL 能回收到哪，checkpoint 則決定 WAL 產生多快；FPI 是產生側的放大源，兩個問題要分開量。
 
 ## 參考資料
 
