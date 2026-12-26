@@ -3,11 +3,11 @@ photos:
     - "/images/og/pg-where-guard-rust-postgresql-extension.png"
 title: Building Safe PostgreSQL Extensions with Rust - Introducing pg_where_guard
 date: 2025-01-03 07:20:00
-updated: 2026-12-18 18:00:00
+updated: 2026-12-26 08:49:00
 tags: [Rust, PostgreSQL, Database-Safety, pgrx, Extension]
 categories: [Rust, PostgreSQL, Database-Safety]
 keywords: Rust,PostgreSQL,pgrx,database-safety,SQL-injection-prevention,pg_where_guard,WHERE-clause,data-protection
-description: "pg_where_guard is a Rust/pgrx PostgreSQL extension that blocks unsafe UPDATE and DELETE without WHERE clauses, preventing accidental data loss"
+description: "pg_where_guard is a Rust/pgrx PostgreSQL extension that blocks UPDATE and DELETE without WHERE clauses and TRUNCATE, with GUC controls and a table/schema allowlist"
 lang: en
 ---
 
@@ -21,7 +21,10 @@ Database safety is a critical concern for any production system. Accidental data
 
 - **DELETE Protection**: Prevents `DELETE FROM table` without WHERE clause
 - **UPDATE Protection**: Prevents `UPDATE table SET ...` without WHERE clause
+- **TRUNCATE Protection**: Blocks `TRUNCATE` statements by default (configurable)
 - **CTE Support**: Recursively checks Common Table Expressions
+- **GUC Configuration**: Session-level control via `pg_where_guard.*` parameters
+- **Table/Schema Allowlist**: Comma-separated patterns to bypass the guard for selected tables
 - **Hook Integration**: Uses PostgreSQL's `post_parse_analyze_hook` for query interception
 - **Memory Safe**: Written in Rust with pgrx for safety and performance
 
@@ -98,8 +101,7 @@ match query.commandType {
    - Throws errors for unqualified modifications
 
 3. **Extension Functions**:
-   - `pg_where_guard_is_enabled()`: Check if protection is active
-   - `pg_where_guard_enable()`: Enable protection
+   - `pg_where_guard_is_enabled()`: Check if protection is active (enabling/disabling is done via the `pg_where_guard.enabled` GUC below, not a function)
 
 ## Installation and Setup
 
@@ -175,6 +177,28 @@ UPDATE employees SET salary = 100000;
 -- This will fail: DELETE without WHERE clause
 DELETE FROM employees;
 -- ERROR: DELETE requires a WHERE clause
+
+-- This will fail: TRUNCATE is blocked by default
+TRUNCATE employees;
+-- ERROR: TRUNCATE is blocked by pg_where_guard
+```
+
+### Configuration (GUC Parameters)
+
+| GUC Parameter | Type | Default | Context | Description |
+|---------------|------|---------|---------|-------------|
+| `pg_where_guard.enabled` | bool | `true` | superuser (Suset) | Enable/disable WHERE clause enforcement |
+| `pg_where_guard.protect_truncate` | bool | `true` | userset | Block TRUNCATE statements |
+| `pg_where_guard.allowlist` | string | `''` | userset | Comma-separated table/schema patterns to bypass (e.g., `staging.*, public.temp`) |
+
+```sql
+-- Allow all operations on the staging schema
+SET pg_where_guard.allowlist = 'staging.*';
+DELETE FROM staging.raw_data;  -- allowed
+
+-- Disable TRUNCATE protection for a session
+SET pg_where_guard.protect_truncate = off;
+TRUNCATE staging_import;
 ```
 
 ### Common Table Expression Support
@@ -208,7 +232,7 @@ The extension is designed for production use with:
 - Comprehensive error handling
 - Memory-safe implementation
 - Minimal system resource usage
-- Support for PostgreSQL 12-16
+- Support for PostgreSQL 14, 15, 16, 17, and 18
 
 ## Development and Testing
 
