@@ -3,6 +3,7 @@ photos:
     - "/images/og/postgresql-checkpoint-full-page-writes-wal-amplification.png"
 title: PostgreSQL Checkpoint 與 Full Page Writes：為什麼改一列，WAL 卻寫了 8KB？
 date: 2026-12-25 09:16:00
+updated: 2026-12-26 09:16:00
 tags: [PostgreSQL, WAL, Checkpoint, Performance, Tuning]
 categories: [PostgreSQL, WAL]
 keywords: PostgreSQL,checkpoint,full_page_writes,full page image,FPI,wal_fpi,pg_stat_wal,pg_stat_checkpointer,max_wal_size,checkpoint_timeout,checkpoint_completion_target,wal_compression,torn page,WAL amplification
@@ -16,7 +17,7 @@ lang: zh-tw
 
 這不是 bug，是 PostgreSQL 為了 crash recovery 付的保險費：**checkpoint 之後，每個 page 第一次被修改時，WAL 裡要附上整個 page 的影像（full page image，FPI）**。改一列的邏輯變更可能只有幾十 bytes，但第一筆碰到那一頁的 WAL record 要帶 8KB。理解這件事，你才能正確判讀 WAL 量、調 checkpoint 參數，也才知道為什麼「把 `full_page_writes` 關掉」幾乎永遠是錯的答案。
 
-WAL 的基本模型見 [postgresql WAL (Write-Ahead Logging) 機制](/postgresql-wal-introduce/)，WAL segment 何時能回收、被誰釘住見 [PostgreSQL Replication Slot 深度解析](/postgresql-replication-slot-wal-retention-deep-dive/)，整體排查方法見 [PostgreSQL 效能調校實戰](/postgresql-performance-troubleshooting-playbook/)；更多同主題文章在 [PostgreSQL WAL, Logical Replication and CDC](/topics/postgresql-wal-replication-cdc/) 與 [PostgreSQL Internals and Performance](/topics/postgresql-internals-performance/)。
+WAL 的基本模型見 [postgresql WAL (Write-Ahead Logging) 機制](/postgresql-wal-introduce/)，WAL segment 何時能回收、被誰釘住見 [PostgreSQL Replication Slot 深度解析](/postgresql-replication-slot-wal-retention-deep-dive/)，dirty page 在被淘汰前由誰寫出、clock sweep 如何挑 victim 見 [PostgreSQL Shared Buffers 深度解析](/postgresql-shared-buffers-clock-sweep-deep-dive/)，整體排查方法見 [PostgreSQL 效能調校實戰](/postgresql-performance-troubleshooting-playbook/)；更多同主題文章在 [PostgreSQL WAL, Logical Replication and CDC](/topics/postgresql-wal-replication-cdc/) 與 [PostgreSQL Internals and Performance](/topics/postgresql-internals-performance/)。
 
 先講結論，後面再證明：
 
