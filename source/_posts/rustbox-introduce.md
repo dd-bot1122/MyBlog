@@ -1,15 +1,16 @@
 ---
 title: RustBox - Docker-Lite Sandbox for Hackers and Learners
 date: 2025-06-01 23:30:11
+updated: 2026-12-26 10:49:00
 tags: [Rust, Linux,Docker]
 categories: [Rust, Linux]
 keywords: Rust,Linux,namespace,cgroup
-description: "RustBox is a Docker-like container runtime written in Rust, built on Linux namespaces, cgroups and OverlayFS, with multi-container orchestration and a full CLI."
+description: "RustBox is a Docker-like container runtime written in Rust, built on Linux namespaces, cgroups and OverlayFS, with multi-container orchestration, container networking (bridge, veth, NAT, port forwarding) and a full CLI."
 lang: en
 ---
 # RustBox
 
-> A Docker-like container runtime written in Rust with daemon architecture, supporting multi-container orchestration, persistent state management, and comprehensive CLI commands.
+> A Docker-like container runtime written in Rust with daemon architecture, supporting multi-container orchestration, persistent state management, container networking, and comprehensive CLI commands.
 
 ## Overview
 
@@ -18,10 +19,13 @@ lang: en
 
 - **Daemon Architecture** with Unix domain socket communication
 - **Multi-container Management** with persistent state
+- **Container Restart Support** with preserved filesystem state
+- **Container Networking** with bridge, veth pairs, NAT, and port forwarding
 - **OverlayFS** for isolated container filesystems
-- **Cgroups v2** for resource limits (memory, CPU)
+- **Cgroups v2** for resource limits (memory, CPU, PIDs, swap)
 - **Linux namespaces** for complete process isolation
-- **Comprehensive CLI** with run, stop, list, inspect, remove, logs, and attach commands
+- **Environment Variables** passed into containers at runtime
+- **Comprehensive CLI** with run, start, stop, list, inspect, remove, logs, and attach commands
 
 This tool is designed for container orchestration, testing environments, and secure code execution.
 
