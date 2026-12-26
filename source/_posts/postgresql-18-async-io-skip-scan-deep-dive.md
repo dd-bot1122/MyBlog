@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-18-async-io-skip-scan-deep-dive.png"
 title: PostgreSQL 18 深度解析：非同步 I/O（AIO）與 B-tree Skip Scan 如何改變讀取路徑
 date: 2026-12-21 09:16:00
-updated: 2026-12-22 17:30:00
+updated: 2026-12-26 13:49:00
 tags: [PostgreSQL, Performance-Tuning, B-tree, EXPLAIN]
 categories: [PostgreSQL, Performance-Tuning]
 keywords: PostgreSQL 18,async IO,AIO,io_method,io_workers,io_uring,effective_io_concurrency,pg_aios,skip scan,B-tree,Index Searches,multicolumn index
@@ -18,7 +18,7 @@ hreflang:
 
 PostgreSQL 18（2025-09-25 發布）有兩個不寫在 SQL 裡、卻直接改變讀取路徑的機制：**非同步 I/O 子系統**（AIO）與 **B-tree skip scan**。前者改變「backend 怎麼等磁碟」，後者改變「複合索引缺前導欄條件時還能不能用」。兩者共同的陷阱是：它們預設就開著（或由 planner 自動選），所以升級後變快或變慢，你在 `EXPLAIN` 裡不一定看得出原因——除非你知道要看哪一行、查哪個 view。
 
-這篇把兩個機制拆到參數與執行層級：AIO 的三種 `io_method` 差在哪、`effective_io_concurrency` 預設從 1 變 16 的意義、哪些操作吃得到 AIO、哪些吃不到；skip scan 在 nbtree 裡實際做了什麼改寫、什麼基數下 planner 才會選、`Index Searches` 怎麼讀。效能排查的整體方法見 [PostgreSQL 效能調校實戰](/postgresql-performance-troubleshooting-playbook/)，索引基礎見 [資料庫索引深入](/dbindex-1/) 與 [Join 與索引改善](/join-index-improve/)，成本參數的背景見 [postgresql 執行計畫重要因子 (成本因子調教)](/postgresql-cost-factor-tuning/)；更多同主題文章在 [PostgreSQL Internals and Performance](/topics/postgresql-internals-performance/)。
+這篇把兩個機制拆到參數與執行層級：AIO 的三種 `io_method` 差在哪、`effective_io_concurrency` 預設從 1 變 16 的意義、哪些操作吃得到 AIO、哪些吃不到；skip scan 在 nbtree 裡實際做了什麼改寫、什麼基數下 planner 才會選、`Index Searches` 怎麼讀。效能排查的整體方法見 [PostgreSQL 效能調校實戰](/postgresql-performance-troubleshooting-playbook/)，AIO 要讀的那一頁不在快取時由誰決定逐出，見 [PostgreSQL Shared Buffers 深度解析：Clock Sweep 如何決定哪一頁被踢出快取？](/postgresql-shared-buffers-clock-sweep-deep-dive/)，索引基礎見 [資料庫索引深入](/dbindex-1/) 與 [Join 與索引改善](/join-index-improve/)，成本參數的背景見 [postgresql 執行計畫重要因子 (成本因子調教)](/postgresql-cost-factor-tuning/)；更多同主題文章在 [PostgreSQL Internals and Performance](/topics/postgresql-internals-performance/)。
 
 先講結論，後面再證明：
 
