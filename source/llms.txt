@@ -46,6 +46,8 @@
 - [pg-walstream: PostgreSQL WAL streaming in Rust](https://isdaniel.github.io/pg-walstream-rust-postgresql-wal-streaming/)
 - [pgtuner_mcp: AI-powered PostgreSQL performance tuning](https://isdaniel.github.io/pgtuner-mcp-ai-powered-postgresql-performance/)
 - [pg_pidstat: Real-Time Per-Backend CPU, Memory, and I/O Monitoring for PostgreSQL](https://isdaniel.github.io/pg-pidstat-real-time-postgresql-backend-monitoring/)
+- [pg_dbmigrator: Near-Zero-Downtime PostgreSQL Migration with Online Mode](https://isdaniel.github.io/pg-migrator-online-postgresql-migration/)
+- [pg2any: A Rust CDC Library for Streaming PostgreSQL Changes to Any Database](https://isdaniel.github.io/pg2any-rust-introduce/)
 
 ## Key Topics
 
