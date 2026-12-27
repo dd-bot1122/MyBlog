@@ -3,11 +3,11 @@ photos:
     - "/images/og/pg-walstream-rust-postgresql-wal-streaming.png"
 title: "pg-walstream: High-Performance PostgreSQL WAL Streaming in Rust"
 date: 2026-04-21 22:00:00
-updated: 2026-12-26 06:49:00
+updated: 2026-12-27 20:49:00
 tags: [Rust, PostgreSQL, logical-replication, WAL, CDC]
 categories: [Rust, PostgreSQL, logical-replication]
 keywords: Rust,PostgreSQL,WAL,logical-replication,CDC,Change-Data-Capture,pg-walstream,real-time,event-driven
-description: "A high-performance Rust library for parsing and streaming PostgreSQL WAL messages via logical replication — with load testing results showing 200K+ events/sec."
+description: "A high-performance Rust library for PostgreSQL logical and physical WAL streaming: pgoutput v1-v4, BASE_BACKUP, WalRouter, managed snapshots and 200K+ events/sec load tests."
 lang: en
 ---
 
@@ -111,6 +111,12 @@ pg-walstream encapsulates all of this complexity into a type-safe Rust API, so y
 - **Automatic retry** with exponential backoff for transient failures
 - **Async/await** with `tokio` and `futures::Stream` integration
 - **Memory efficient** — all configurations stay under 18 MB RSS
+- **Physical replication** — raw WAL streaming for standbys and PITR, `BASE_BACKUP` with progress, compression and manifest options, and hot standby feedback
+- **Managed initial snapshot** — `snapshot()` copies the published tables, then hands off to the stream with no gap and no duplicate window; `capture_aligned` does the same for tables added while the stream runs
+- **Typed routing** — `WalRouter` with the opt-in `derive` feature (`#[derive(WalTable)]`) routes events by table into your structs
+- **Bounded replay and raw access** — `with_stop_at_lsn` ends cleanly at a target LSN; `next_raw_event` yields the undecoded pgoutput payload for your own decoder
+- **Binary serialization** — `ChangeEvent` round-trips through JSON, CBOR, MessagePack, postcard and bincode for shipping events between processes
+- **`no_std` + `alloc` parser build** — protocol parser, encoder and types compile for wasm and embedded targets with pointer-sized atomics
 
 ## Architecture
 
@@ -195,23 +201,14 @@ GRANT SELECT ON ALL TABLES IN SCHEMA public TO replication_user;
 
 ```rust
 use pg_walstream::{
-    LogicalReplicationStream, ReplicationStreamConfig, RetryConfig,
-    StreamingMode, CancellationToken,
+    CancellationToken, LogicalReplicationStream, ReplicationStreamConfig,
 };
-use std::time::Duration;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let config = ReplicationStreamConfig::new(
-        "my_slot".to_string(),
-        "my_publication".to_string(),
-        2,                              // Protocol version
-        StreamingMode::On,
-        Duration::from_secs(10),        // Feedback interval
-        Duration::from_secs(30),        // Connection timeout
-        Duration::from_secs(60),        // Health check interval
-        RetryConfig::default(),
-    );
+    // Builder API: with_* methods set protocol version, feedback
+    // interval, retry policy and the rest.
+    let config = ReplicationStreamConfig::builder("my_slot", "my_publication");
 
     let mut stream = LogicalReplicationStream::new(
         "postgresql://postgres:password@localhost:5432/mydb?replication=database",
@@ -307,6 +304,17 @@ async fn run_producer(
     stream.stop().await.ok();
 }
 ```
+
+## Beyond Basic Streaming
+
+The current release covers more than the logical-streaming loop above:
+
+- **Physical replication and backups** — raw WAL streaming for standbys and PITR, plus `BASE_BACKUP` with progress, compression and manifest options and hot standby feedback. This is the standby/backup side of the same replication protocol, not a separate tool.
+- **Managed initial snapshot** — `snapshot()` copies the published tables and then hands off to the stream with no gap and no duplicate window, which is the part CDC setups usually get wrong. `capture_aligned` does the same for tables added while the stream is already running.
+- **Typed routing** — with the opt-in `derive` feature, `#[derive(WalTable)]` binds a struct to its table and `WalRouter` dispatches insert/update/delete events by table, instead of one large match on every event.
+- **Bounded replay and raw access** — `with_stop_at_lsn` streams to a target LSN and ends cleanly (useful for replay windows and tests), and `next_raw_event` yields the undecoded pgoutput payload when you want your own decoder.
+- **Shipping events between processes** — `ChangeEvent` implements serde `Serialize`/`Deserialize` and round-trips through JSON, CBOR, MessagePack, postcard and bincode. Keep long-lived stored events as JSON: the compact formats read fields by position, so their bytes are meant for the pg_walstream version that wrote them.
+- **`no_std` parser** — with `default-features = false` you get a `no_std` + `alloc` build of the protocol parser, encoder and types for wasm and embedded targets (pointer-sized atomics required); a connection backend is only needed for the live streaming APIs.
 
 ## Load Testing Results
 
