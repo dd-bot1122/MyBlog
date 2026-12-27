@@ -3,11 +3,11 @@ photos:
     - "/images/og/redis-fdw-rs.png"
 title: 【開源介紹】redis_fdw_rs：讓 PostgreSQL 直接查 Redis 的 FDW 擴充套件（Rust 編寫）
 date: 2025-08-16 11:12:43
-updated: 2026-12-18 18:00:00
+updated: 2026-12-27 08:49:00
 tags: [Rust,PostgreSQL,Redis,FDW,pgrx]
 categories: [Rust,PostgreSQL,Redis,FDW]
 keywords: Rust,PostgreSQL,Redis,FDW,pgrx,Foreign-Data-Wrapper,open-source
-description: "介紹開源專案 redis_fdw_rs，使用 Rust 與 pgrx 實作的 Redis FDW，讓 PostgreSQL 直接查詢 Redis 資料如同操作一般資料表"
+description: "介紹開源專案 redis_fdw_rs：使用 Rust 與 pgrx 實作的 Redis FDW，支援 PostgreSQL 14-18、Redis Cluster、WHERE/JOIN 下推與 APT 安裝，讓 PostgreSQL 直接查詢與操作 Redis 資料如同一般資料表"
 lang: zh-tw
 ---
 大家好，今天要和大家介紹我近期開發的一個開源專案 —— [`redis_fdw_rs`](https://github.com/isdaniel/redis_fdw_rs)，這是一個使用 Rust 語言與 [pgrx](https://github.com/pgcentralfoundation/pgrx) 框架實作的 **Redis Foreign Data Wrapper (FDW)**，讓你能夠在 PostgreSQL 中直接查詢 Redis 資料，就像操作一般的資料表一樣。
@@ -28,7 +28,12 @@ Redis 是高效的快取資料庫，常被用於儲存 session、排行榜、事
 * ✅ **WHERE 條件下推**（Pushdown）：減少資料搬移量，提升查詢效率
 * ✅ **連線池管理**：避免反覆連線 Redis 的開銷
 * ✅ **Stream 大量資料支援**：批次查詢、分頁等場景皆可處理
-* ✅ **支援 PostgreSQL 14\~17**
+* ✅ **支援 PostgreSQL 14\~18**
+* ✅ **六種 Redis 型態完整 CRUD**：Hash、List、Set、ZSet、String 皆支援 SELECT/INSERT/UPDATE/DELETE（Stream 為 append-only，不支援 UPDATE）
+* ✅ **JOIN 下推**：FDW-to-FDW 同 server join 下推，FDW-to-local 參數化 point lookup（HGET/SISMEMBER/ZSCORE）
+* ✅ **TLS/SSL 與 TTL**：`rediss://`（rustls，無 OpenSSL 依賴）、table 預設與 per-row `ttl` 欄位
+* ✅ **TRUNCATE / IMPORT FOREIGN SCHEMA / ANALYZE / COPY FROM** 與 EXPLAIN、batch INSERT、OOM 保護
+* ✅ **APT 安裝**：Ubuntu 22.04/24.04、Debian 11/12 可直接 `apt install postgresql-<版本>-redis-fdw-rs`（見 repo README）
 * ✅ **Unit Test & Integration Test**：專案有測試覆蓋，確保穩定性
 
 ---
@@ -38,6 +43,12 @@ Redis 是高效的快取資料庫，常被用於儲存 session、排行榜、事
 只需要幾行 SQL，就能連結 Redis 並開始查詢：
 
 ```sql
+-- 安裝擴充套件並建立 FDW（首次使用）
+CREATE EXTENSION redis_fdw_rs;
+CREATE FOREIGN DATA WRAPPER redis_wrapper
+  HANDLER redis_fdw_handler
+  VALIDATOR redis_fdw_validator;
+
 -- 建立 Redis 伺服器連線
 CREATE SERVER redis_server
 FOREIGN DATA WRAPPER redis_wrapper
@@ -168,12 +179,12 @@ redis_fdw_rs=#  SELECT * FROM user_profiles where key like '555%';
 
 | Redis Type | SELECT | INSERT | UPDATE | DELETE | Status |
 |------------|--------|--------|--------|--------|--------|
-| Hash       | ✅     | ✅     | ❌     | ✅     | **Partial** (UPDATE not supported) |
-| List       | ✅     | ✅     | ❌     | ✅     | **Partial** (UPDATE not supported) |
-| Set        | ✅     | ✅     | ❌     | ✅     | **Partial** (UPDATE not supported) |
-| ZSet       | ✅     | ✅     | ❌     | ✅     | **Partial** (UPDATE not supported) |
-| String     | ✅     | ✅     | ❌     | ✅     | **Partial** (UPDATE not supported) |
-| Stream     | ✅     | ✅     | ❌     | ✅     | **Full** (Large data set support with pagination) |
+| Hash       | ✅     | ✅     | ✅     | ✅     | **Full** |
+| List       | ✅     | ✅     | ✅     | ✅     | **Full** |
+| Set        | ✅     | ✅     | ✅     | ✅     | **Full** |
+| ZSet       | ✅     | ✅     | ✅     | ✅     | **Full** |
+| String     | ✅     | ✅     | ✅     | ✅     | **Full** |
+| Stream     | ✅     | ✅     | ❌     | ✅     | **Append-only** (large data set support with pagination) |
 
 
 可透過 `table_type` 和 `table_key_prefix` 指定資料類型與 key 前綴，也支援選擇 Redis 的 `database`（預設為 0）。
