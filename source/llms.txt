@@ -48,6 +48,9 @@
 - [pg_pidstat: Real-Time Per-Backend CPU, Memory, and I/O Monitoring for PostgreSQL](https://isdaniel.github.io/pg-pidstat-real-time-postgresql-backend-monitoring/)
 - [pg_dbmigrator: Near-Zero-Downtime PostgreSQL Migration with Online Mode](https://isdaniel.github.io/pg-migrator-online-postgresql-migration/)
 - [pg2any: A Rust CDC Library for Streaming PostgreSQL Changes to Any Database](https://isdaniel.github.io/pg2any-rust-introduce/)
+- [Building a PostgreSQL Foreign Data Wrapper (FDW) in Rust with pgrx (English)](https://isdaniel.github.io/rust-pgrx-extension-fdw/)
+- [Building Safe PostgreSQL Extensions with Rust - Introducing pg_where_guard (English)](https://isdaniel.github.io/pg-where-guard-rust-postgresql-extension/)
+- [How can we use vscode debug PostgreSQL running process by source code? (English)](https://isdaniel.github.io/postgresql-vscode-sourcecode-debugger/)
 
 ## Key Topics
 
