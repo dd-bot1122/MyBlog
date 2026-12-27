@@ -25,6 +25,7 @@
 
 ## Key Articles
 
+- [PostgreSQL Snapshot 與 xmin Horizon 深度解析：為什麼一個 idle in transaction 擋住全庫 VACUUM？](https://isdaniel.github.io/postgresql-snapshot-xmin-horizon-deep-dive/)
 - [PostgreSQL Shared Buffers 深度解析：Clock Sweep 如何決定哪一頁被踢出快取？](https://isdaniel.github.io/postgresql-shared-buffers-clock-sweep-deep-dive/)
 - [PostgreSQL Checkpoint 與 Full Page Writes：為什麼改一列，WAL 卻寫了 8KB？](https://isdaniel.github.io/postgresql-checkpoint-full-page-writes-wal-amplification/)
 - [PostgreSQL Index Only Scan 為什麼還在讀 Heap？Visibility Map 與 Heap Fetches 深度解析](https://isdaniel.github.io/postgresql-visibility-map-index-only-scan-heap-fetches/)
@@ -49,13 +50,17 @@
 ## Key Topics
 
 ### PostgreSQL
+
 Deep dives into PostgreSQL internals, indexing strategies, query optimization, replication, and source code analysis.
 
 ### Software Engineering
+
 ASP.NET MVC internals, C# design patterns, HTTP pipeline architecture, and web API development.
 
 ### AI & Machine Learning
+
 Model Context Protocol (MCP), AI application development, and integration patterns.
 
 ### Source Code Analysis
+
 Detailed walkthroughs of open-source framework internals including ASP.NET, IIS, and database engines.
