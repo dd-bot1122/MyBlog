@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-xid-wraparound-freeze-deep-dive.png"
 title: PostgreSQL XID Wraparound 深度解析：為什麼 VACUUM 要 freeze、age(datfrozenxid) 該怎麼看
 date: 2026-12-23 09:16:00
-updated: 2026-12-24 16:49:00
+updated: 2026-12-27 16:49:00
 tags: [PostgreSQL, Vacuum, MVCC, XID, Autovacuum]
 categories: [PostgreSQL, Vacuum]
 keywords: PostgreSQL,XID wraparound,transaction ID,freeze,relfrozenxid,datfrozenxid,autovacuum_freeze_max_age,vacuum_freeze_min_age,aggressive vacuum,anti-wraparound,multixact
@@ -166,6 +166,8 @@ SHOW vacuum_failsafe_age;
 - [ ] 大量共享列鎖（`FOR SHARE`、外鍵）的系統額外監控 multixact age，不要只看 XID。
 
 延伸閱讀：[PostgreSQL Index Only Scan 為什麼還在讀 Heap？Visibility Map 與 Heap Fetches 深度解析](/postgresql-visibility-map-index-only-scan-heap-fetches/) — freeze 推進的是 visibility map 的 all-frozen bit，與 all-visible bit 同住一張 map，兩篇對照看 VACUUM 同時維護的兩種狀態。
+
+延伸閱讀：[PostgreSQL Snapshot 與 xmin Horizon 深度解析：為什麼一個 idle in transaction 擋住全庫 VACUUM？](/postgresql-snapshot-xmin-horizon-deep-dive/) — 三個 horizon 釘子的共同根源是 snapshot 的 xmin，本文拆 ProcArray 與 backend_xmin 如何決定 VACUUM 能回收到哪。
 
 ## 參考資料
 
