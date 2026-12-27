@@ -3,20 +3,21 @@ photos:
     - "/images/og/pg-migrator-online-postgresql-migration.png"
 title: "pg_dbmigrator: Near-Zero-Downtime PostgreSQL Migration with Online Mode"
 date: 2026-05-04 00:00:00
-updated: 2026-12-21 19:00:00
+updated: 2026-12-27 10:49:00
 tags: [Rust, PostgreSQL, logical-replication, migration, CDC]
 categories: [Rust, PostgreSQL, logical-replication]
 keywords: pg_dbmigrator,PostgreSQL,migration,online-migration,logical-replication,pg_dump,pg_restore,Rust,zero-downtime,cutover,CDC
-description: "pg_dbmigrator is a Rust CLI for PostgreSQL migration: offline dump/restore and near-zero-downtime online mode via logical replication. Hands-on guide."
+description: "pg_dbmigrator is a Rust CLI for PostgreSQL migration: offline dump/restore, near-zero-downtime online mode via logical replication, and a read-only verify mode. Hands-on guide."
 lang: en
 ---
 
 # pg_dbmigrator: Near-Zero-Downtime PostgreSQL Migration with Online Mode
 
-[pg_dbmigrator](https://github.com/isdaniel/pg_dbmigrator) is a Rust-based CLI and library for moving PostgreSQL databases between two endpoints. It supports two strategies under one tool:
+[pg_dbmigrator](https://github.com/isdaniel/pg_dbmigrator) is a Rust-based CLI and library for moving PostgreSQL databases between two endpoints. It supports three modes under one tool:
 
 - **Offline mode** — a one-shot `pg_dump` → `pg_restore`, suitable for maintenance windows.
 - **Online mode** — a streaming pipeline built on PostgreSQL's logical replication that copies the initial snapshot, then continuously applies WAL changes until you trigger cutover.
+- **Verify mode** — read-only per-table row-count comparison between source and target; exits non-zero on any mismatch. No dump, no restore, no replication.
 
 If you've ever had to migrate a busy PostgreSQL database between hosts, regions, or cloud providers (on-prem → RDS, RDS → Aurora, Azure → AWS, major-version upgrades, etc.), the online mode is what makes pg_dbmigrator interesting: the source database stays writable during the entire copy, and downtime is reduced to the few seconds it takes to flip the application's connection string.
 
@@ -99,7 +100,7 @@ Each phase has a specific job:
 | **Dump** | Runs `pg_dump --snapshot=<exported_id>` so the dump reflects the database state *exactly* at the slot's starting LSN. |
 | **Restore** | `pg_restore` into the target. Parallelized with `--jobs` and split-sections (indexes rebuilt in parallel) by default. |
 | **Analyze** | Runs `ANALYZE` on the target so the first application queries have fresh statistics. Skip with `--skip-analyze`. |
-| **StreamApply** | Starts `START_REPLICATION` from the slot's LSN and applies decoded changes onto the target. |
+| **StreamApply** | Creates a subscription on the target attached to the slot, so PostgreSQL's own logical replication apply worker pulls and applies changes from the slot's LSN. |
 | **Lag heartbeat** | Polls `pg_current_wal_flush_lsn()` on the source on a tunable interval, logs the delta against the receiver/applied LSN. |
 | **CaughtUp** | Fires once lag falls below `--lag-threshold-bytes`, signalling the operator that cutover is safe. The threshold is **advisory only** — it does not auto-trigger cutover. |
 | **Cutover** | Triggered by SIGINT (Ctrl+C). Flushes the final LSN feedback, syncs sequences on the target, then disables and drops the subscription. |
@@ -109,20 +110,28 @@ The key invariant: the slot is created **before** the dump, and the dump uses th
 
 ## Installation
 
-pg_dbmigrator is published on crates.io:
+The one-liner installs a static binary to `~/.local/bin` (no root) plus a matching `postgresql-client` for your distro:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/isdaniel/pg_dbmigrator/main/install.sh | sh
+```
+
+Pass `PG_DBMIGRATOR_SOURCE` / `PG_DBMIGRATOR_TARGET` connection strings and the installer probes both servers over the wire protocol, then installs the client matching the **newer of source and target** — the floor `pg_dump` needs, without a newer `pg_restore` emitting settings an older target does not recognise. It supports Ubuntu, Debian, RHEL/Rocky/AlmaLinux, Amazon Linux 2023, Alpine, openSUSE/SLES and Fedora, on x86_64 and aarch64.
+
+Prebuilt binary without compiling, via cargo-binstall:
+
+```bash
+cargo binstall pg_dbmigrator
+```
+
+Or from crates.io / source:
 
 ```bash
 cargo install pg_dbmigrator
 pg_dbmigrator --help
 ```
 
-Or build from source:
-
-```bash
-git clone https://github.com/isdaniel/pg_dbmigrator
-cd pg_dbmigrator
-cargo install --path crates/pg_dbmigrator-cli
-```
+Manual tarballs with `checksums.txt` are on the GitHub releases page; binaries are statically linked against musl, so one build runs on any glibc or musl distro.
 
 You also need `pg_dump` and `pg_restore` on the `PATH` — the tool shells out to them rather than reimplementing the dump format. Make sure their major version is **>=** the source database's major version, otherwise you'll hit compatibility errors during dump.
 
@@ -179,7 +188,19 @@ What this does:
 3. Pipes into `pg_restore` with 4 parallel workers.
 4. Exits.
 
-Use it for dev/staging clones, small databases, or when an outage window is acceptable.
+Use it for dev/staging clones, small databases, or when an outage window is acceptable. Before the dump, offline mode pre-flights the target role's privileges and extension availability, so a misconfigured target fails fast instead of stalling inside `pg_restore`. After restore, a per-table row-count verify runs automatically: mismatches are logged as warnings by default, `--verify strict` makes them a hard error for CI, and `--verify off` skips the step.
+
+### Large single tables (`--split-tables-larger-than`)
+
+`pg_dump --jobs` parallelises across archive *entries*, and a table is one entry — a single huge table dumps on one worker no matter how high `--jobs` goes. For tables at or above a threshold you set, pg_dbmigrator keeps their `CREATE TABLE` in the archive but streams the rows straight from source to target as concurrent `ctid`-range `COPY` streams (`--split-max-parts`, default 4), all reading the same exported snapshot:
+
+```bash
+pg_dbmigrator --mode offline \
+  --source '…' --target '…' --jobs 8 \
+  --split-tables-larger-than 50GB   # off unless you pass it
+```
+
+Because the split planner reads the source catalog directly, it refuses — rather than silently degrading — when combined with `--schema` / `--table` / `--exclude-*`, `--resume`, `--no-split-sections`, or `--dump-scope schema-only`. It also refuses to truncate a target table that already holds rows unless `--drop-target-first` is passed.
 
 ## Online Mode: the Full Workflow
 
@@ -219,7 +240,12 @@ Useful additional flags:
 - `--no-sequence-sync` — skip the automatic `setval()` pass at cutover. Use when the target role lacks the privileges; you'll need to advance sequences manually.
 - `--exclude-schema` / `--exclude-table` — repeat to omit specific schemas or tables from the dump.
 - `--skip-source-vacuum` / `--skip-analyze` — disable the pre-dump `VACUUM ANALYZE` on the source or the post-restore `ANALYZE` on the target. Useful when the source is already well-vacuumed or when you want to control the maintenance window yourself.
-- `--dump-compress` — archive compression spec. Defaults to `lz4:1`; alternatives include `zstd:3` or `none`.
+- `--dump-compress` — archive compression spec. The CLI passes no `--compress` by default, so `pg_dump` uses its format's own default; set `lz4:1` for negligible CPU and a much smaller archive, or `zstd:3` for the best ratio (needs `pg_dump` 16+; older clients take a bare digit `0`–`9`).
+- `--resume` with `--dump-path <PATH>` — resume a previous run from `<dump_path>.resume.json`, skipping stages already marked complete.
+- `--dump-scope <all|schema-only|data-only>` — what to dump; default `all`.
+- `--force-clean` (online) — best-effort drop of a leftover subscription/slot from a previous crashed run before starting.
+- `--subscription-source <URI>` (online) — source URI written into `CREATE SUBSCRIPTION ... CONNECTION`, for when the target's apply worker reaches the source at a different address than the migrator does (Docker service name vs. host loopback).
+- `--json` — machine-readable NDJSON progress events on stdout, human logs on stderr.
 - `--no-split-sections` — disable parallel section restore. Split sections are 30–60% faster on index-heavy schemas, so only flip this off if the parallel restore is misbehaving.
 - `--allow-restore-errors` — treat `pg_restore` errors as warnings. Useful when the target is a managed service that reserves extension names (Azure-reserved extensions, missing `pg_cron`, etc.).
 
@@ -255,6 +281,19 @@ Cutover is **operator-driven**, not automatic. This is intentional — only you 
 5. Repoint the application's connection string to the target.
 
 A second Ctrl+C is an escape hatch — if shutdown is stuck, hitting it again forces termination. Use only as a last resort, since the slot may be left behind on the source (drop manually with `SELECT pg_drop_replication_slot('pg_dbmigrator_slot');`).
+
+## Verify Mode: Row-Count Check
+
+Online mode deliberately does **not** auto-verify: cutover stops the apply worker but does not freeze source writes, so an automatic `count(*)` compare would show spurious mismatches — readiness is signalled by the lag heartbeat, not row counts. Once writes are quiesced and lag has drained, verify explicitly:
+
+```bash
+pg_dbmigrator --mode verify \
+  --source 'postgres://user:pw@src.example.com:5432/appdb' \
+  --target 'postgres://user:pw@dst.example.com:5432/appdb' \
+  --schema app
+```
+
+Standalone verify is read-only and always exits non-zero on mismatch. It honours `--schema` / `--table` / `--exclude-schema` / `--exclude-table`, so the verified object set matches what you migrated.
 
 ## A Realistic Online Migration Recipe
 
@@ -319,7 +358,11 @@ SELECT setval('public.users_id_seq',
 
 **Restore errors on managed targets.** Azure reserves extension names; `pg_cron` is unavailable on most managed services; some superuser-only objects can't be restored by an unprivileged role. `--allow-restore-errors` lets the migration proceed, but inspect the warnings — anything important needs to be applied manually.
 
-**Custom column transforms aren't supported.** The streaming apply binds replicated values as text and casts them server-side. If you need to transform data during migration (e.g. re-encrypt a column), do it before or after, not inline.
+**Custom column transforms aren't supported.** Apply runs through PostgreSQL's own logical replication apply worker (`CREATE SUBSCRIPTION`), not an in-process decoder, so type fidelity matches native logical replication — and no per-column transform can be applied during replication. If you need to transform data during migration (e.g. re-encrypt a column), do it before or after, not inline.
+
+**Ownership and ACLs are not migrated.** The restore runs with `--no-owner --no-acl`, so restored objects end up owned by the role in `--target` and all `GRANT`s are dropped; roles themselves are not copied either. A migrated database is *not* a permissions replica of the source — re-apply ownership and grants after cutover.
+
+**Online mode needs `idle_in_transaction_session_timeout = 0` on the source.** The connection that exports the snapshot stays idle inside a transaction for the entire `pg_dump`; a non-zero timeout terminates it part-way and fails the migration. Preflight refuses to start when the setting is non-zero. Offline mode is unaffected.
 
 **Major-version differences.** If source is PG14 and target is PG16, run `pg_dump`/`pg_restore` from the **higher** version's binaries. pg_dbmigrator inherits whatever's on the `PATH`.
 
