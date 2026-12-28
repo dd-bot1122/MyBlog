@@ -42,6 +42,7 @@
 - [Why Is pgvector Slow? Beyond HNSW: TOAST, halfvec, and STORAGE PLAIN (English)](https://isdaniel.github.io/pgvector-toast-halfvec-hnsw-en/)
 - [PostgreSQL Varlena 與 TOAST 深挖](https://isdaniel.github.io/postgresql-varlena-toast-deep-dive/)
 - [PostgreSQL 效能排查實戰](https://isdaniel.github.io/postgresql-performance-troubleshooting-playbook/)
+- [postgresql HOT (heap only tuple) update 深入淺出](https://isdaniel.github.io/postgresql-hotupdate-vacuum/)
 - [Inside the pgrx Calling Convention: How a Rust Value Enters and Leaves PostgreSQL (English)](https://isdaniel.github.io/pgrx-calling-convention-deep-dive-en/)
 - [pgrx 呼叫慣例深挖](https://isdaniel.github.io/pgrx-calling-convention-deep-dive/)
 - [pg-walstream: PostgreSQL WAL streaming in Rust](https://isdaniel.github.io/pg-walstream-rust-postgresql-wal-streaming/)
