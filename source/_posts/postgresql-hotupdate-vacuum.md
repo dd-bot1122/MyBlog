@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-hotupdate-vacuum.png"
 title: postgresql HOT (heap only tuple) update 深入淺出
 date: 2021-10-03 20:30:11
-updated: 2026-12-21 08:49:00
+updated: 2026-12-28 09:16:00
 tags: [PostgreSQL,HOT-update,Vacuum,MVCC]
 categories: [PostgreSQL,Vacuum]
 keywords: PostgreSQL,HOT-update,heap-only-tuple,fillfactor,n_tup_hot_upd,VACUUM,dead-tuple,MVCC,performance
@@ -467,3 +467,5 @@ HOT Update 機制對於我們在 PostgreSQL DB 更新寫入資料上有效能提
 * `vacuum full`：把家裡整理重新放置位置還把垃圾清除
 
 但在操作 `vacuum full` 時會耗費更多資源而且會把資料表 lock 起來，所以千萬不要在高峰時期做不然會爆炸...
+
+延伸閱讀：[PostgreSQL B-tree 去重與 Index Bloat 深度解析](/postgresql-btree-deduplication-index-bloat-deep-dive/) — HOT 不成立時每個 index 都多一筆舊版本 entry，本文拆 B-tree 如何用 posting list 去重與 bottom-up deletion 增量清理，以及半空 page 為什麼要靠 REINDEX 回收。
