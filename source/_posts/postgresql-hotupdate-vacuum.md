@@ -3,11 +3,11 @@ photos:
     - "/images/og/postgresql-hotupdate-vacuum.png"
 title: postgresql HOT (heap only tuple) update 深入淺出
 date: 2021-10-03 20:30:11
-updated: 2026-12-28 09:16:00
+updated: 2026-12-28 13:49:00
 tags: [PostgreSQL,HOT-update,Vacuum,MVCC]
 categories: [PostgreSQL,Vacuum]
 keywords: PostgreSQL,HOT-update,heap-only-tuple,fillfactor,n_tup_hot_upd,VACUUM,dead-tuple,MVCC,performance
-description: "深入解析 PostgreSQL HOT (Heap Only Tuple) update 機制，了解更新資料時如何在 Heap Table 建立新版本、舊版本如何透過 VACUUM 回收，以及 HOT update 如何減少索引維護開銷提升效能"
+description: "深入解析 PostgreSQL HOT (Heap Only Tuple) update：同 page 新版本如何免新增索引項目、fillfactor 為什麼決定 HOT 成敗、如何用 n_tup_hot_upd / n_tup_newpage_upd 量測 HOT 比例，以及 PG16 起 BRIN summarizing index 不再擋 HOT 的例外"
 lang: zh-tw
 ---
 ## 前言
@@ -451,6 +451,8 @@ LIMIT 20;
 
 判讀方式：如果 `hot_pct` 低、且 `n_tup_newpage_upd` 佔比高，問題多半是 page 沒空間，調低 `fillfactor` 才有幫助；如果 `n_tup_newpage_upd` 不高但 HOT 還是低，通常是更新動到了索引欄位，那要回頭看索引設計，調 `fillfactor` 沒有用。這些 counter 是自上次統計重置以來的累計值，比較調整前後效果時，要在相同負載下取兩個時間點的差值，不要只看單一快照。
 
+還有一個常被舊資料寫錯的例外：PG16 起，summarizing index 不再擋 HOT。核心發行版裡唯一的 summarizing index 是 BRIN，所以只更新 BRIN 索引欄位、且新版本放得進同一個 page 時，更新仍可走 HOT（BRIN 的 summary 仍可能需要更新）。反過來，covering index 的 `INCLUDE` 欄位也算「被索引引用」，更新 INCLUDE 欄位一樣會讓 HOT 不成立——為 index-only scan 加 INCLUDE 前，要把這個代價算進去。
+
 HOT 也不是完全不用 vacuum：page pruning 能在一般操作（包含 SELECT）中清掉中間版本，但鏈頭的 root tuple 與索引項目仍需要 vacuum 處理，觸發時機見 [Postgresql AutoVacuum 介紹](/postgresql-autovacuum/)。官方說明見 [Heap-Only Tuples (HOT)](https://www.postgresql.org/docs/19/storage-hot.html)。
 
 ## 小結
@@ -468,4 +470,4 @@ HOT Update 機制對於我們在 PostgreSQL DB 更新寫入資料上有效能提
 
 但在操作 `vacuum full` 時會耗費更多資源而且會把資料表 lock 起來，所以千萬不要在高峰時期做不然會爆炸...
 
-延伸閱讀：[PostgreSQL B-tree 去重與 Index Bloat 深度解析](/postgresql-btree-deduplication-index-bloat-deep-dive/) — HOT 不成立時每個 index 都多一筆舊版本 entry，本文拆 B-tree 如何用 posting list 去重與 bottom-up deletion 增量清理，以及半空 page 為什麼要靠 REINDEX 回收。
+延伸閱讀：[PostgreSQL B-tree 去重與 Index Bloat 深度解析](/postgresql-btree-deduplication-index-bloat-deep-dive/) — HOT 不成立時每個 index 都多一筆舊版本 entry，本文拆 B-tree 如何用 posting list 去重與 bottom-up deletion 增量清理，以及半空 page 為什麼要靠 REINDEX 回收。另見 [PostgreSQL Index Only Scan 為什麼還在讀 Heap？Visibility Map 與 Heap Fetches 深度解析](/postgresql-visibility-map-index-only-scan-heap-fetches/) — INCLUDE 欄位與 visibility map 如何一起決定 index-only scan 的實際成本。
