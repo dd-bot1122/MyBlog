@@ -1,7 +1,7 @@
 ---
 title: PostgreSQL 19 REPACK：不用停機回收表膨脹，代價是什麼？
 date: 2026-12-19 09:16:00
-updated: 2026-12-21 19:00:00
+updated: 2026-12-28 09:16:00
 tags: [PostgreSQL,REPACK,Vacuum,PostgreSQL-19]
 categories: [PostgreSQL,Vacuum]
 keywords: PostgreSQL 19,REPACK,REPACK CONCURRENTLY,VACUUM FULL,table bloat,pg_repack,膨脹回收
@@ -161,3 +161,5 @@ REPACK 是 PostgreSQL 19 最有感的新功能之一：膨脹回收從「要停�
 實測數字回填後，值得再補上與 `pg_repack` 的對照，看看核心實作是否已經能完全取代外部擴充。
 
 English version: [PostgreSQL 19 REPACK: VACUUM FULL Without the Downtime](/postgresql-19-repack-concurrently-en/)
+
+延伸閱讀：[PostgreSQL B-tree 去重與 Index Bloat 深度解析](/postgresql-btree-deduplication-index-bloat-deep-dive/) — REPACK 回收的是表膨脹；index 的半空 page 與 posting list 去重是另一套機制，回收靠 REINDEX CONCURRENTLY，本文拆它的兩次掃描代價。
