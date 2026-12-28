@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-visibility-map-index-only-scan-heap-fetches.png"
 title: PostgreSQL Index Only Scan 為什麼還在讀 Heap？Visibility Map 與 Heap Fetches 深度解析
 date: 2026-12-24 09:16:00
-updated: 2026-12-27 16:49:00
+updated: 2026-12-28 09:16:00
 tags: [PostgreSQL, Vacuum, MVCC, Index, Autovacuum]
 categories: [PostgreSQL, Vacuum]
 keywords: PostgreSQL,index only scan,visibility map,heap fetches,all-visible,all-frozen,relallvisible,pg_visibility,covering index,autovacuum
@@ -177,6 +177,8 @@ Update-heavy 表同理：調 `autovacuum_vacuum_scale_factor`（per-table）讓 
 - [ ] 不要用 VACUUM FULL 修 VM；普通 VACUUM 就能設 bit，且不阻塞讀寫。
 
 延伸閱讀：[PostgreSQL Snapshot 與 xmin Horizon 深度解析：為什麼一個 idle in transaction 擋住全庫 VACUUM？](/postgresql-snapshot-xmin-horizon-deep-dive/) — all-visible bit 設不起來時，卡住的通常是最舊 snapshot 的 xmin horizon，本文拆它的來源與判讀 SQL。
+
+延伸閱讀：[PostgreSQL B-tree 去重與 Index Bloat 深度解析](/postgresql-btree-deduplication-index-bloat-deep-dive/) — covering index 的 INCLUDE 欄位會讓 B-tree 不能去重，本文拆 posting list、bottom-up deletion 與 REINDEX CONCURRENTLY 的代價。
 
 ## 參考資料
 
