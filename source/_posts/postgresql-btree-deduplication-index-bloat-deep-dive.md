@@ -3,6 +3,7 @@ photos:
     - "/images/og/postgresql-btree-deduplication-index-bloat-deep-dive.png"
 title: PostgreSQL B-tree 去重與 Index Bloat 深度解析：posting list、bottom-up deletion 與 REINDEX CONCURRENTLY 的代價
 date: 2026-12-28 09:16:00
+updated: 2026-12-29 09:16:00
 tags: [PostgreSQL, Index, B-tree, Vacuum, Internals, Performance]
 categories: [PostgreSQL, Internals]
 keywords: PostgreSQL,B-tree,deduplication,deduplicate_items,posting list,index bloat,bottom-up index deletion,REINDEX CONCURRENTLY,fillfactor,pageinspect,pgstatindex
@@ -182,3 +183,5 @@ REINDEX INDEX CONCURRENTLY dedup_on_idx;
 - [PostgreSQL 文件：Routine Reindexing](https://www.postgresql.org/docs/18/routine-reindex.html)
 - [PostgreSQL 文件：pageinspect（pgstatindex / bt_page_stats）](https://www.postgresql.org/docs/18/pageinspect.html)
 - 原始碼：`src/backend/access/nbtree/README`、`src/backend/access/nbtree/nbtdedup.c`（去重與 bottom-up deletion 實作）
+
+延伸閱讀：planner 決定要不要走這個 index，靠的是統計資訊估計——[Planner 統計資訊深度解析：ANALYZE 如何用 MCV 與 histogram 決定你的執行計畫](/postgresql-planner-statistics-analyze-mcv-histogram-deep-dive/)。
