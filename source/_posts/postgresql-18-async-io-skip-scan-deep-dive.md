@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-18-async-io-skip-scan-deep-dive.png"
 title: PostgreSQL 18 深度解析：非同步 I/O（AIO）與 B-tree Skip Scan 如何改變讀取路徑
 date: 2026-12-21 09:16:00
-updated: 2026-12-26 13:49:00
+updated: 2026-12-29 09:16:00
 tags: [PostgreSQL, Performance-Tuning, B-tree, EXPLAIN]
 categories: [PostgreSQL, Performance-Tuning]
 keywords: PostgreSQL 18,async IO,AIO,io_method,io_workers,io_uring,effective_io_concurrency,pg_aios,skip scan,B-tree,Index Searches,multicolumn index
@@ -141,6 +141,8 @@ EXPLAIN (ANALYZE, BUFFERS) SELECT count(*) FROM orders_demo WHERE payload LIKE '
 - [ ] 複合索引缺前導欄查詢，用 `EXPLAIN (ANALYZE, BUFFERS)` 看 `Index Searches` 是否接近前導欄 distinct 數。
 - [ ] 前導欄基數高時不要期待 skip scan；高頻查詢欄位仍放前導，刪「冗餘」索引前先用真實分佈驗證。
 - [ ] 跨 18/19 抄設定時注意 `io_workers` 在 19 被 `io_min_workers`/`io_max_workers` 取代。
+
+skip scan 是否划算取決於前導欄 distinct 數的估計準不準，統計資訊的機制見 [Planner 統計資訊深度解析](/postgresql-planner-statistics-analyze-mcv-histogram-deep-dive/)。
 
 ## 參考資料
 
