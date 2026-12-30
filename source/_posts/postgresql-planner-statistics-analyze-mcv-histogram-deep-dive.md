@@ -3,6 +3,7 @@ photos:
     - "/images/og/postgresql-planner-statistics-analyze-mcv-histogram-deep-dive.png"
 title: PostgreSQL Planner 統計資訊深度解析：ANALYZE 如何用 MCV 與 histogram 決定你的執行計畫
 date: 2026-12-29 09:16:00
+updated: 2026-12-30 09:16:00
 tags: [PostgreSQL, Planner, Statistics, ANALYZE, Internals, Performance]
 categories: [PostgreSQL, Internals]
 keywords: PostgreSQL,planner statistics,ANALYZE,pg_stats,most_common_vals,histogram_bounds,n_distinct,default_statistics_target,extended statistics,CREATE STATISTICS,selectivity,correlation
@@ -187,3 +188,5 @@ ANALYZE orders;
 - [PostgreSQL 18 Documentation — Planner Statistics](https://www.postgresql.org/docs/18/planner-stats.html)
 - [PostgreSQL 18 Documentation — CREATE STATISTICS](https://www.postgresql.org/docs/18/sql-createstatistics.html)
 - [PostgreSQL 18 Documentation — pg_stats](https://www.postgresql.org/docs/18/view-pg-stats.html)
+
+延伸閱讀：本文說 ANALYZE 的鎖很輕，完整的 8 種 table lock mode 與衝突表見 [Lock Manager 深度解析：wait queue、soft block 與 deadlock](/postgresql-lock-manager-deadlock-pg-locks-deep-dive/)。
