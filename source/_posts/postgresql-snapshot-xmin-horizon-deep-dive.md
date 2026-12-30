@@ -3,6 +3,7 @@ photos:
     - "/images/og/postgresql-snapshot-xmin-horizon-deep-dive.png"
 title: PostgreSQL Snapshot 與 xmin Horizon 深度解析：為什麼一個 idle in transaction 擋住全庫 VACUUM？
 date: 2026-12-27 09:16:00
+updated: 2026-12-30 09:16:00
 tags: [PostgreSQL, MVCC, Vacuum, Internals, Performance]
 categories: [PostgreSQL, Internals]
 keywords: PostgreSQL,snapshot,xmin horizon,backend_xmin,backend_xid,ProcArray,GetSnapshotData,pg_current_snapshot,idle in transaction,MVCC,VACUUM,dead tuple
@@ -172,3 +173,5 @@ WHERE xmin IS NOT NULL OR catalog_xmin IS NOT NULL;
 - [PostgreSQL 文件：Transaction Isolation](https://www.postgresql.org/docs/18/transaction-iso.html)
 - [PostgreSQL 文件：Monitoring Database Activity（pg_stat_activity）](https://www.postgresql.org/docs/18/monitoring-stats.html)
 - 原始碼：`src/backend/storage/ipc/procarray.c`（`GetSnapshotData()` / `ComputeXidHorizons()`）、`src/include/utils/snapshot.h`（`SnapshotData`）、`src/backend/access/heap/heapam_visibility.c`（可見性判斷）
+
+延伸閱讀：idle in transaction 除了釘住 horizon，也握著 table lock 不放——[Lock Manager 深度解析：wait queue、soft block 與 deadlock](/postgresql-lock-manager-deadlock-pg-locks-deep-dive/) 拆一支等待中的 ALTER TABLE 如何讓後面的 SELECT 全部排隊。
