@@ -25,6 +25,7 @@
 
 ## Key Articles
 
+- [PostgreSQL Lock Manager 深度解析：為什麼一個 ALTER TABLE 讓全站查詢排隊、deadlock 又是誰被犧牲？](https://isdaniel.github.io/postgresql-lock-manager-deadlock-pg-locks-deep-dive/)
 - [PostgreSQL Planner 統計資訊深度解析：ANALYZE 如何用 MCV 與 histogram 決定你的執行計畫](https://isdaniel.github.io/postgresql-planner-statistics-analyze-mcv-histogram-deep-dive/)
 - [PostgreSQL B-tree 去重與 Index Bloat 深度解析：posting list、bottom-up deletion 與 REINDEX CONCURRENTLY 的代價](https://isdaniel.github.io/postgresql-btree-deduplication-index-bloat-deep-dive/)
 - [PostgreSQL Snapshot 與 xmin Horizon 深度解析：為什麼一個 idle in transaction 擋住全庫 VACUUM？](https://isdaniel.github.io/postgresql-snapshot-xmin-horizon-deep-dive/)
