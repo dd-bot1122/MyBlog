@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-performance-troubleshooting-playbook.png"
 title: PostgreSQL 效能調校實戰：從高 CPU、高記憶體到慢查詢的排查
 date: 2026-07-31 21:30:00
-updated: 2026-12-29 09:16:00
+updated: 2026-12-30 09:16:00
 tags: [PostgreSQL, Performance-Tuning, Troubleshooting, pg_stat_statements, EXPLAIN]
 categories: [PostgreSQL, Performance-Tuning]
 keywords: PostgreSQL,效能調校,performance-tuning,高CPU,高記憶體,慢查詢,pg_stat_statements,EXPLAIN,ANALYZE,wait-event,pg_stat_activity,work_mem,autovacuum,lock,blocking,cache-hit-ratio,PgBouncer,troubleshooting
@@ -604,3 +604,4 @@ VACUUM ANALYZE <table>;
 * [PostgreSQL Wiki — Lock Monitoring](https://wiki.postgresql.org/wiki/Lock_Monitoring)
 * 相關文章: [pgvector 向量為什麼慢？HNSW 之外，先看 TOAST、halfvec 與 STORAGE PLAIN](/pgvector-toast-halfvec-hnsw/)
 * 相關文章: [Planner 統計資訊深度解析：ANALYZE 如何用 MCV 與 histogram 決定你的執行計畫](/postgresql-planner-statistics-analyze-mcv-histogram-deep-dive/)
+* 相關文章: [PostgreSQL Lock Manager 深度解析：為什麼一個 ALTER TABLE 讓全站查詢排隊、deadlock 又是誰被犧牲？](/postgresql-lock-manager-deadlock-pg-locks-deep-dive/)
