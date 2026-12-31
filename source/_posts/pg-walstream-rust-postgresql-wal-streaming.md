@@ -3,7 +3,7 @@ photos:
     - "/images/og/pg-walstream-rust-postgresql-wal-streaming.png"
 title: "pg-walstream: High-Performance PostgreSQL WAL Streaming in Rust"
 date: 2026-04-21 22:00:00
-updated: 2026-12-27 20:49:00
+updated: 2026-12-31 09:16:00
 tags: [Rust, PostgreSQL, logical-replication, WAL, CDC]
 categories: [Rust, PostgreSQL, logical-replication]
 keywords: Rust,PostgreSQL,WAL,logical-replication,CDC,Change-Data-Capture,pg-walstream,real-time,event-driven
@@ -413,6 +413,8 @@ net.core.netdev_max_backlog = 5000
 pg-walstream fills a gap in the Rust ecosystem for a production-grade PostgreSQL WAL streaming library. With protocol v1–v4 support, dual connection backends, zero-copy parsing, and throughput exceeding 200K events/sec, it provides a solid foundation for building CDC pipelines, event-driven systems, and real-time data synchronization.
 
 The load testing results demonstrate that pairing pg-walstream with PostgreSQL 18's binary mode and COPY optimization delivers exceptional performance and scalability — maintaining high throughput even under 192 concurrent writers while keeping memory usage under 18 MB.
+
+延伸閱讀：[PostgreSQL Logical Decoding 深度解析：WAL 明明是物理紀錄，CDC 事件是怎麼被「重組」出來的？](/postgresql-logical-decoding-reorder-buffer-snapbuild-deep-dive/) — pg-walstream 在 protocol 一端接收事件，本文拆 publisher 端的 ReorderBuffer 與 SnapBuild 如何先把交錯 WAL 重組成 commit 順序事件。
 
 ## References
 
