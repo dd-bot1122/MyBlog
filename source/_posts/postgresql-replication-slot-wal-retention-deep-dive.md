@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-replication-slot-wal-retention-deep-dive.png"
 title: PostgreSQL Replication Slot 深度解析：為什麼 pg_wal 塞爆磁碟、VACUUM 也跟著停下來
 date: 2026-12-22 09:16:00
-updated: 2026-12-27 16:49:00
+updated: 2026-12-31 09:16:00
 tags: [PostgreSQL, WAL, Replication, CDC, Vacuum]
 categories: [PostgreSQL, WAL]
 keywords: PostgreSQL,replication slot,pg_replication_slots,restart_lsn,confirmed_flush_lsn,max_slot_wal_keep_size,idle_replication_slot_timeout,wal_status,catalog_xmin,WAL retention,logical decoding,CDC
@@ -177,6 +177,8 @@ ORDER BY pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) DESC NULLS LAST;
 延伸閱讀：[PostgreSQL Checkpoint 與 Full Page Writes：為什麼改一列，WAL 卻寫了 8KB？](/postgresql-checkpoint-full-page-writes-wal-amplification/) — slot 決定 WAL 能回收到哪，checkpoint 則決定 WAL 產生多快；FPI 是產生側的放大源，兩個問題要分開量。
 
 延伸閱讀：[PostgreSQL Snapshot 與 xmin Horizon 深度解析：為什麼一個 idle in transaction 擋住全庫 VACUUM？](/postgresql-snapshot-xmin-horizon-deep-dive/) — slot 釘住的 xmin/catalog_xmin 與長交易的 backend_xmin 是同一條 horizon，本文拆 snapshot 三元組與四類釘子。
+
+延伸閱讀：[PostgreSQL Logical Decoding 深度解析：WAL 明明是物理紀錄，CDC 事件是怎麼被「重組」出來的？](/postgresql-logical-decoding-reorder-buffer-snapbuild-deep-dive/) — slot 釘住的 `catalog_xmin` 正是 SnapBuild 還原歷史 catalog 需要的邊界，本文拆 decode / ReorderBuffer / SnapBuild 如何把交錯 WAL 重組成 commit 順序事件。
 
 ## 參考資料
 
