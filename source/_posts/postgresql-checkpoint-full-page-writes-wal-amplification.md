@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-checkpoint-full-page-writes-wal-amplification.png"
 title: PostgreSQL Checkpoint 與 Full Page Writes：為什麼改一列，WAL 卻寫了 8KB？
 date: 2026-12-25 09:16:00
-updated: 2026-12-26 09:16:00
+updated: 2026-12-31 09:16:00
 tags: [PostgreSQL, WAL, Checkpoint, Performance, Tuning]
 categories: [PostgreSQL, WAL]
 keywords: PostgreSQL,checkpoint,full_page_writes,full page image,FPI,wal_fpi,pg_stat_wal,pg_stat_checkpointer,max_wal_size,checkpoint_timeout,checkpoint_completion_target,wal_compression,torn page,WAL amplification
@@ -139,6 +139,8 @@ SELECT wal_records, wal_fpi, wal_bytes FROM pg_stat_wal;
 - [ ] `sync_time` 占比高時查儲存 fsync 延遲，不要只靠放大間距掩蓋。
 - [ ] 不要關 `full_page_writes`；除非儲存保證原子寫入且有證據，否則它是用資料完整性換 WAL 量。
 - [ ] `pg_wal` 漲的時候分開查：FPI 產生速率（本文）與回收邊界被釘（replication slot / archiving）是兩個不同的問題。
+
+延伸閱讀：[PostgreSQL Logical Decoding 深度解析：WAL 明明是物理紀錄，CDC 事件是怎麼被「重組」出來的？](/postgresql-logical-decoding-reorder-buffer-snapbuild-deep-dive/) — 本文講 WAL 在產生側如何放大，logical decoding 則是 WAL 被讀出後如何重組成 CDC 事件，含大交易 spill 與 streaming 的成本去向。
 
 ## 參考資料
 
