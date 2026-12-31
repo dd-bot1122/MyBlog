@@ -25,6 +25,7 @@
 
 ## Key Articles
 
+- [PostgreSQL Logical Decoding 深度解析：WAL 明明是物理紀錄，CDC 事件是怎麼被「重組」出來的？](https://isdaniel.github.io/postgresql-logical-decoding-reorder-buffer-snapbuild-deep-dive/)
 - [PostgreSQL Lock Manager 深度解析：為什麼一個 ALTER TABLE 讓全站查詢排隊、deadlock 又是誰被犧牲？](https://isdaniel.github.io/postgresql-lock-manager-deadlock-pg-locks-deep-dive/)
 - [PostgreSQL Planner 統計資訊深度解析：ANALYZE 如何用 MCV 與 histogram 決定你的執行計畫](https://isdaniel.github.io/postgresql-planner-statistics-analyze-mcv-histogram-deep-dive/)
 - [PostgreSQL B-tree 去重與 Index Bloat 深度解析：posting list、bottom-up deletion 與 REINDEX CONCURRENTLY 的代價](https://isdaniel.github.io/postgresql-btree-deduplication-index-bloat-deep-dive/)
