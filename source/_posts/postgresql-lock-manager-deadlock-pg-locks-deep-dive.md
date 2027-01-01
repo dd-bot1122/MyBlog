@@ -3,6 +3,7 @@ photos:
     - "/images/og/postgresql-lock-manager-deadlock-pg-locks-deep-dive.png"
 title: PostgreSQL Lock Manager 深度解析：為什麼一個 ALTER TABLE 讓全站查詢排隊、deadlock 又是誰被犧牲？
 date: 2026-12-30 09:16:00
+updated: 2027-01-01 09:16:00
 tags: [PostgreSQL, Locking, Deadlock, Internals, Performance]
 categories: [PostgreSQL, Internals]
 keywords: PostgreSQL,lock manager,pg_locks,pg_blocking_pids,deadlock,deadlock_timeout,lock_timeout,ACCESS EXCLUSIVE,ALTER TABLE,FOR UPDATE,SKIP LOCKED,advisory lock,lock wait queue
@@ -215,3 +216,5 @@ UPDATE lock_demo SET val = val + 1 WHERE id = 1;
 - [PostgreSQL 18 Documentation — pg_locks](https://www.postgresql.org/docs/18/view-pg-locks.html)
 - [PostgreSQL 18 Documentation — Lock Management（deadlock_timeout / max_locks_per_transaction）](https://www.postgresql.org/docs/18/runtime-config-locks.html)
 - 原始碼：`src/backend/storage/lmgr/lock.c`（lock manager 與 wait queue）、`src/backend/storage/lmgr/deadlock.c`（wait-for graph 偵測）、`src/backend/access/heap/heapam.c`（tuple row lock）
+
+延伸閱讀：另一種「一個 session 拖慢全庫」的等待——[PostgreSQL Subtransaction 深度解析：為什麼第 65 個 SAVEPOINT 讓全庫查詢一起變慢？](/postgresql-subtransaction-overflow-pg-subtrans-deep-dive/) 拆 SubtransSLRU 等待如何由單一交易的 subtransaction overflow 引發。
