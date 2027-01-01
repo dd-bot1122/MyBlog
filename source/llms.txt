@@ -25,6 +25,7 @@
 
 ## Key Articles
 
+- [PostgreSQL Subtransaction 深度解析：為什麼第 65 個 SAVEPOINT 讓全庫查詢一起變慢？](https://isdaniel.github.io/postgresql-subtransaction-overflow-pg-subtrans-deep-dive/)
 - [PostgreSQL Logical Decoding 深度解析：WAL 明明是物理紀錄，CDC 事件是怎麼被「重組」出來的？](https://isdaniel.github.io/postgresql-logical-decoding-reorder-buffer-snapbuild-deep-dive/)
 - [PostgreSQL Lock Manager 深度解析：為什麼一個 ALTER TABLE 讓全站查詢排隊、deadlock 又是誰被犧牲？](https://isdaniel.github.io/postgresql-lock-manager-deadlock-pg-locks-deep-dive/)
 - [PostgreSQL Planner 統計資訊深度解析：ANALYZE 如何用 MCV 與 histogram 決定你的執行計畫](https://isdaniel.github.io/postgresql-planner-statistics-analyze-mcv-histogram-deep-dive/)
