@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-xid-wraparound-freeze-deep-dive.png"
 title: PostgreSQL XID Wraparound 深度解析：為什麼 VACUUM 要 freeze、age(datfrozenxid) 該怎麼看
 date: 2026-12-23 09:16:00
-updated: 2027-01-01 09:16:00
+updated: 2027-01-02 09:16:00
 tags: [PostgreSQL, Vacuum, MVCC, XID, Autovacuum]
 categories: [PostgreSQL, Vacuum]
 keywords: PostgreSQL,XID wraparound,transaction ID,freeze,relfrozenxid,datfrozenxid,autovacuum_freeze_max_age,vacuum_freeze_min_age,aggressive vacuum,anti-wraparound,multixact
@@ -175,3 +175,5 @@ SHOW vacuum_failsafe_age;
 - [PostgreSQL 文件：Vacuuming 設定（vacuum_freeze_min_age / vacuum_failsafe_age 等）](https://www.postgresql.org/docs/18/runtime-config-vacuum.html)
 
 延伸閱讀：[PostgreSQL Subtransaction 深度解析：為什麼第 65 個 SAVEPOINT 讓全庫查詢一起變慢？](/postgresql-subtransaction-overflow-pg-subtrans-deep-dive/) — subtransaction 也消耗真實 XID，且超過 64 個後可見性判斷改走 pg_subtrans SLRU，是 XID 成本的另一面。
+
+延伸閱讀：[PostgreSQL Prepared Transaction 深度解析：一筆被遺忘的 PREPARE TRANSACTION，如何凍住全庫 VACUUM？](/postgresql-prepared-transaction-two-phase-commit-deep-dive/) — 孤兒 prepared 交易的 XID 年齡只漲不跌，是 wraparound 停機保護的隱形推手。
