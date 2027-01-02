@@ -3,7 +3,7 @@ photos:
     - "/images/og/postgresql-replication-slot-wal-retention-deep-dive.png"
 title: PostgreSQL Replication Slot 深度解析：為什麼 pg_wal 塞爆磁碟、VACUUM 也跟著停下來
 date: 2026-12-22 09:16:00
-updated: 2026-12-31 09:16:00
+updated: 2027-01-02 09:16:00
 tags: [PostgreSQL, WAL, Replication, CDC, Vacuum]
 categories: [PostgreSQL, WAL]
 keywords: PostgreSQL,replication slot,pg_replication_slots,restart_lsn,confirmed_flush_lsn,max_slot_wal_keep_size,idle_replication_slot_timeout,wal_status,catalog_xmin,WAL retention,logical decoding,CDC
@@ -185,3 +185,5 @@ ORDER BY pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn) DESC NULLS LAST;
 - [PostgreSQL 文件：pg_replication_slots](https://www.postgresql.org/docs/18/view-pg-replication-slots.html)
 - [PostgreSQL 文件：Replication 設定（max_slot_wal_keep_size / idle_replication_slot_timeout）](https://www.postgresql.org/docs/18/runtime-config-replication.html)
 - [PostgreSQL 文件：Logical Decoding](https://www.postgresql.org/docs/18/logicaldecoding.html)
+
+延伸閱讀：邏輯複寫開啟 `two_phase` 後，prepared 交易會在 subscriber 端再長一份——[PostgreSQL Prepared Transaction 深度解析：一筆被遺忘的 PREPARE TRANSACTION，如何凍住全庫 VACUUM？](/postgresql-prepared-transaction-two-phase-commit-deep-dive/) 拆兩階段提交的狀態落地與孤兒處置。
